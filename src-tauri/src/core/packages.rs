@@ -333,7 +333,10 @@ pub struct Repo {
     pub url: String,
     pub file: String,
     pub enabled: bool,
+    pub locked: bool,
 }
+
+const ESSENTIAL_REPOS: &[&str] = &["pacman:core", "pacman:extra"];
 
 const REPO_BACKUP: &str = "/var/backups/hans-repos";
 
@@ -376,7 +379,7 @@ fn apt_repos(root: &Path) -> Vec<Repo> {
         let text = std::fs::read_to_string(&f).unwrap_or_default();
         for (i, line) in text.lines().enumerate() {
             if let Some((enabled, body, url)) = apt_line(line) {
-                out.push(Repo { id: format!("apt:{}:{}", rel(root, &f), i), kind: "apt".to_string(), name: body, url, file: rel(root, &f), enabled });
+                out.push(Repo { id: format!("apt:{}:{}", rel(root, &f), i), kind: "apt".to_string(), name: body, url, file: rel(root, &f), enabled, locked: false });
             }
         }
     }
@@ -387,7 +390,7 @@ fn apt_repos(root: &Path) -> Vec<Repo> {
             let Some(uris) = get("URIs") else { continue };
             let enabled = get("Enabled").map(|v| !v.eq_ignore_ascii_case("no")).unwrap_or(true);
             let name = format!("{} {} {}", get("Types").unwrap_or_default(), get("Suites").unwrap_or_default(), get("Components").unwrap_or_default());
-            out.push(Repo { id: format!("deb822:{}:{}", rel(root, &f), i), kind: "apt".to_string(), name: name.trim().to_string(), url: uris, file: rel(root, &f), enabled });
+            out.push(Repo { id: format!("deb822:{}:{}", rel(root, &f), i), kind: "apt".to_string(), name: name.trim().to_string(), url: uris, file: rel(root, &f), enabled, locked: false });
         }
     }
     out
@@ -425,7 +428,7 @@ fn pacman_repos(root: &Path) -> Vec<Repo> {
         if !enabled && url.contains("/home/custompkgs") {
             continue;
         }
-        out.push(Repo { id: format!("pacman:{}", name), kind: "pacman".to_string(), name, url, file: rel(root, &f), enabled });
+        out.push(Repo { id: format!("pacman:{}", name), kind: "pacman".to_string(), name, url, file: rel(root, &f), enabled, locked: false });
     }
     out
 }
@@ -437,7 +440,7 @@ fn ini_repos(root: &Path, dir: &str, kind: &str) -> Vec<Repo> {
         let mut section: Option<(String, String, String, bool)> = None;
         let flush = |s: &mut Option<(String, String, String, bool)>, out: &mut Vec<Repo>| {
             if let Some((id, name, url, enabled)) = s.take() {
-                out.push(Repo { id: format!("{}:{}:{}", kind, rel(root, &f), id), kind: kind.to_string(), name: if name.is_empty() { id } else { name }, url, file: rel(root, &f), enabled });
+                out.push(Repo { id: format!("{}:{}:{}", kind, rel(root, &f), id), kind: kind.to_string(), name: if name.is_empty() { id } else { name }, url, file: rel(root, &f), enabled, locked: false });
             }
         };
         for line in text.lines() {
@@ -468,6 +471,9 @@ pub fn repos_in(root: &Path) -> Vec<Repo> {
     out.extend(pacman_repos(root));
     out.extend(ini_repos(root, "etc/yum.repos.d", "dnf"));
     out.extend(ini_repos(root, "etc/zypp/repos.d", "zypper"));
+    for r in &mut out {
+        r.locked = r.enabled && ESSENTIAL_REPOS.contains(&r.id.as_str());
+    }
     out
 }
 
@@ -555,6 +561,9 @@ pub fn set_repo_in(root: &Path, backup_root: &Path, id: &str, enabled: bool) -> 
     let repo = repos_in(root).into_iter().find(|r| r.id == id).ok_or("missing")?;
     if repo.enabled == enabled {
         return Ok(());
+    }
+    if repo.locked && !enabled {
+        return Err("protected".to_string());
     }
     let (text, path) = edit_repo(root, &repo, enabled)?;
     let meta = std::fs::metadata(&path).map_err(|e| super::error_code(&e).to_string())?;

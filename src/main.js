@@ -1382,7 +1382,7 @@ function closeNotifications() {
 }
 const updateState = { info: null, error: null, checking: false };
 const cookieState = { hosts: null, loading: false, query: '', onlyKept: false };
-const sysState = { proc: { mine: true, sort: 'cpu', dir: -1, rate: 2000 }, svc: { run: 'all', boot: 'all' }, mode: null, search: { q: { root: '~', name: '', ext: '', kind: 'files', size: '', age: '', hidden: false, adv: false, regex: false, caseSensitive: false, invert: false, empty: false, timeField: 'modified', readable: false, writable: false, executable: false, owner: '', group: '', asRoot: false }, running: false, result: null, sort: 'size', scanned: 0 }, tabs: { system: 'info', startup: 'apps', packages: 'list', services: 'system', pkgFilter: 'explicit' }, timer: null, data: {}, busy: {}, armed: null, hist: { cpu: [], mem: [], rx: [], tx: [], rd: [], wr: [], load: [], swap: [] }, scale: {}, anim: 0 };
+const sysState = { proc: { mine: true, sort: 'cpu', dir: -1, rate: 2000 }, svc: { run: 'all', boot: 'all' }, mode: null, search: { q: { root: '~', name: '', ext: '', kind: 'files', size: '', age: '', hidden: false, adv: false, regex: false, caseSensitive: false, invert: false, empty: false, timeField: 'modified', readable: false, writable: false, executable: false, owner: '', group: '', asRoot: false }, running: false, result: null, sort: 'size', scanned: 0 }, tabs: { system: 'info', startup: 'apps', packages: 'list', services: 'system', pkgFilter: 'explicit' }, timer: null, data: {}, busy: {}, armed: null, hist: { cpu: [], mem: [], rx: [], tx: [], rd: [], wr: [], load: [], swap: [], cores: [] }, scale: {}, anim: 0 };
 function leavePanels() {
     app.classList.remove('security-mode');
     if (app.classList.contains('settings-open')) {
@@ -3865,7 +3865,6 @@ async function loadSys(fresh) {
                 if (!mine()) { stopSysTimer(); return; }
                 try { pushResources(await sysInvoke('sys_resources')); } catch (e) {}
             };
-            tick();
             sysState.timer = setInterval(tick, 1000);
             startSysAnim();
             return;
@@ -3909,7 +3908,7 @@ function infoRow(label, value) {
     return value ? '<div class="sys-info-row"><span>' + escapeHtml(t(label)) + '</span><b data-tip="' + escapeHtml(value) + '">' + escapeHtml(value) + '</b></div>' : '';
 }
 const SYS_CHARTS = {
-    cpu: { label: 'Processor', series: [['cpu', 'acc']], max: 100 },
+    cpu: { label: 'Processor', series: [['cpu', 'acc']], max: 100, perCore: true },
     mem: { label: 'Memory', series: [['mem', '#ffab2e']], max: 100 },
     swap: { label: 'Swap', series: [['swap', '#ff7a9c']], max: 100 },
     net: { label: 'Network', series: [['rx', '#4ade80'], ['tx', '#5ccfff']], auto: true },
@@ -3947,7 +3946,7 @@ function renderSystemView() {
         '<section class="sys-card sys-live">' +
         chartHtml('cpu', 'big') +
         '<div class="core-grid' + (cores > 8 ? ' dense' : '') + '" id="sysCores">' + Array.from({ length: cores }, function(_, i) {
-            return '<div class="core-meter"><span class="core-name">' + (i + 1) + '</span><span class="core-track"><i id="core_' + i + '"></i></span><span class="core-val" id="coreV_' + i + '">0%</span></div>';
+            return '<div class="core-meter"><span class="core-name" style="color:' + coreColor(i, cores) + '">' + (i + 1) + '</span><span class="core-track"><i id="core_' + i + '"></i></span><span class="core-val" id="coreV_' + i + '">0%</span></div>';
         }).join('') + '</div>' +
         '<div class="chart-row">' + chartHtml('mem') + chartHtml('swap') + '</div>' +
         '<div class="chart-row">' + chartHtml('net') + chartHtml('disk') + '</div>' +
@@ -3970,6 +3969,13 @@ function updateSysValues(r) {
     if (!document.getElementById('chartV_cpu')) return;
     const memPct = r.mem_total ? r.mem_used / r.mem_total * 100 : 0;
     setChart('cpu', Math.round(r.cpu) + '%', (r.cores || []).length + ' ' + t('threads'));
+    const cpuV = document.getElementById('chartV_cpu');
+    if (cpuV) {
+        const lc = loadColor(r.cpu);
+        const col = 'hsl(' + lc[0] + ',' + lc[1] + '%,' + lc[2] + '%)';
+        cpuV.style.color = col;
+        cpuV.style.textShadow = '0 0 14px hsla(' + lc[0] + ',' + lc[1] + '%,' + lc[2] + '%,.45)';
+    }
     setChart('mem', Math.round(memPct) + '%', humanSize(r.mem_used) + ' / ' + humanSize(r.mem_total));
     setChart('swap', r.swap_total ? Math.round(r.swap_used / r.swap_total * 100) + '%' : '—', r.swap_total ? humanSize(r.swap_used) + ' / ' + humanSize(r.swap_total) : '');
     setChart('net', '↓ ' + rate(r.net_rx), '↑ ' + rate(r.net_tx));
@@ -3991,6 +3997,7 @@ function pushResources(r) {
     push(h.cpu, r.cpu); push(h.mem, r.mem_total ? r.mem_used / r.mem_total * 100 : 0);
     push(h.rx, r.net_rx); push(h.tx, r.net_tx); push(h.rd, r.disk_read); push(h.wr, r.disk_write);
     push(h.load, r.load[0]); push(h.swap, r.swap_total ? r.swap_used / r.swap_total * 100 : 0);
+    (r.cores || []).forEach(function(v, i) { if (!h.cores[i]) h.cores[i] = []; push(h.cores[i], v); });
     const now = performance.now();
     sysState.interval = sysState.sampleAt ? Math.min(2000, Math.max(400, now - sysState.sampleAt)) : 1000;
     sysState.sampleAt = now;
@@ -4027,6 +4034,93 @@ function hexRgb(c) {
     const n = parseInt(c.slice(1), 16);
     return ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255);
 }
+function coreColor(i, n) {
+    return 'hsl(' + Math.round((i * 360 / Math.max(1, n) + 200) % 360) + ',85%,64%)';
+}
+function chartTick(id, v) {
+    if (id === 'net' || id === 'disk') return humanSize(v) + '/s';
+    if (id === 'load') return v.toFixed(v >= 10 ? 0 : 1);
+    return Math.round(v) + '%';
+}
+function gridSteps(hh, dpr) {
+    const px = hh / dpr;
+    return px >= 110 ? 5 : px >= 70 ? 4 : 2;
+}
+function drawGrid(ctx, id, w, hh, top, bottom, max, dpr) {
+    const steps = gridSteps(hh, dpr);
+    ctx.save();
+    for (let i = 0; i <= steps; i++) {
+        const y = Math.round(bottom - (bottom - top) * i / steps) + .5;
+        ctx.strokeStyle = i === 0 ? 'rgba(255,255,255,.12)' : 'rgba(255,255,255,.06)';
+        ctx.lineWidth = dpr;
+        ctx.setLineDash(i === 0 ? [] : [2 * dpr, 3 * dpr]);
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
+    }
+    ctx.restore();
+}
+function drawGlassLabels(ctx, id, hh, top, bottom, max, dpr) {
+    const steps = gridSteps(hh, dpr);
+    const labels = [];
+    for (let i = 1; i <= steps; i++) labels.push([chartTick(id, max * i / steps), Math.round(bottom - (bottom - top) * i / steps) + .5]);
+    ctx.save();
+    ctx.font = (9 * dpr) + 'px ' + (getComputedStyle(document.body).getPropertyValue('--font-mono') || 'monospace');
+    const gw = Math.ceil(labels.reduce(function(m, l) { return Math.max(m, ctx.measureText(l[0]).width); }, 0) + 10 * dpr);
+    const glass = ctx.createLinearGradient(0, 0, gw, 0);
+    glass.addColorStop(0, 'rgba(22,22,28,.78)');
+    glass.addColorStop(1, 'rgba(30,30,38,.62)');
+    ctx.fillStyle = glass;
+    ctx.fillRect(0, 0, gw, hh);
+    const fade = ctx.createLinearGradient(gw, 0, gw + 14 * dpr, 0);
+    fade.addColorStop(0, 'rgba(22,22,28,.35)');
+    fade.addColorStop(1, 'rgba(22,22,28,0)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(gw, 0, 14 * dpr, hh);
+    const shine = ctx.createLinearGradient(0, 0, 0, hh);
+    shine.addColorStop(0, 'rgba(255,255,255,.07)');
+    shine.addColorStop(.5, 'rgba(255,255,255,.02)');
+    shine.addColorStop(1, 'rgba(255,255,255,0)');
+    ctx.fillStyle = shine;
+    ctx.fillRect(0, 0, gw, hh);
+    ctx.fillStyle = 'rgba(255,255,255,.1)';
+    ctx.fillRect(gw - dpr, 0, dpr, hh);
+    ctx.fillStyle = 'rgba(255,255,255,.5)';
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    labels.forEach(function(l) { ctx.fillText(l[0], 4 * dpr, l[1] + 2 * dpr); });
+    ctx.restore();
+}
+function loadColor(pct) {
+    const stops = [[0, 215, 90, 66], [33, 145, 70, 56], [66, 48, 95, 58], [100, -5, 88, 60]];
+    const v = Math.max(0, Math.min(100, pct));
+    let i = 0;
+    while (i < stops.length - 2 && v > stops[i + 1][0]) i++;
+    const a = stops[i], b = stops[i + 1], k = (v - a[0]) / (b[0] - a[0]);
+    const mix = function(j) { return a[j] + (b[j] - a[j]) * k; };
+    return [(mix(1) + 360) % 360, mix(2), mix(3)].map(Math.round);
+}
+function drawLine(ctx, data, max, w, step, p, top, bottom, color, width, head, dpr) {
+    if (data.length < 2) return null;
+    const n = data.length;
+    const pts = data.map(function(v, i) {
+        return [w - (n - 1 - i + p) * step, bottom - Math.min(1, Math.max(0, v / max)) * (bottom - top)];
+    }).filter(function(pt) { return pt[0] > -step * 2; });
+    if (pts.length < 2) return null;
+    const last = pts[pts.length - 1];
+    pts.push([w, last[1]]);
+    ctx.beginPath();
+    chartPath(ctx, pts);
+    ctx.lineJoin = 'round'; ctx.lineCap = 'round';
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width * dpr;
+    ctx.stroke();
+    if (head) {
+        ctx.beginPath();
+        ctx.arc(w - 2 * dpr, last[1], 2 * dpr, 0, Math.PI * 2);
+        ctx.fillStyle = color;
+        ctx.fill();
+    }
+    return pts;
+}
 function drawSysGraphs() {
     const css = getComputedStyle(document.documentElement);
     const acc = (css.getPropertyValue('--accent-rgb') || '91,141,255').trim().replace(/\s/g, '');
@@ -4042,12 +4136,6 @@ function drawSysGraphs() {
         if (c.height !== hh) c.height = hh;
         const ctx = c.getContext('2d');
         ctx.clearRect(0, 0, w, hh);
-        ctx.save();
-        ctx.setLineDash([2 * dpr, 4 * dpr]);
-        ctx.strokeStyle = 'rgba(255,255,255,.06)';
-        ctx.lineWidth = dpr;
-        for (let i = 1; i < 4; i++) { const y = Math.round(hh * i / 4) + .5; ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
-        ctx.restore();
         let max = def.max || 1;
         if (def.auto || def.load) {
             let peak = def.load ? Math.max(1, (sysState.data.overview && sysState.data.overview.cpu_cores) || 1) * .5 : 64 * 1024;
@@ -4058,47 +4146,31 @@ function drawSysGraphs() {
             max = sysState.scale[id];
         }
         const step = w / 58;
-        const top = 8 * dpr, bottom = hh - 2 * dpr;
+        const top = 6 * dpr, bottom = hh - 1 * dpr;
+        drawGrid(ctx, id, w, hh, top, bottom, max, dpr);
+        if (def.perCore && h.cores.length > 0) {
+            const n = h.cores.length;
+            const width = n > 16 ? .8 : n > 8 ? 1 : 1.3;
+            h.cores.forEach(function(data, i) {
+                drawLine(ctx, data, max, w, step, p, top, bottom, coreColor(i, n), width, n <= 16, dpr);
+            });
+            drawGlassLabels(ctx, id, hh, top, bottom, max, dpr);
+            return;
+        }
         def.series.forEach(function(s, si) {
-            const data = h[s[0]];
-            if (data.length < 2) return;
             const rgb = s[1] === 'acc' ? acc : hexRgb(s[1]);
-            const n = data.length;
-            const pts = data.map(function(v, i) {
-                return [w - (n - 1 - i + p) * step, bottom - Math.min(1, Math.max(0, v / max)) * (bottom - top)];
-            }).filter(function(pt) { return pt[0] > -step * 2; });
-            if (pts.length < 2) return;
-            const head = pts[pts.length - 1];
-            pts.push([w, head[1]]);
-            if (si === 0) {
-                ctx.beginPath();
-                chartPath(ctx, pts);
-                ctx.lineTo(w, hh); ctx.lineTo(pts[0][0], hh); ctx.closePath();
-                const g = ctx.createLinearGradient(0, top, 0, hh);
-                g.addColorStop(0, 'rgba(' + rgb + ',.38)');
-                g.addColorStop(.7, 'rgba(' + rgb + ',.06)');
-                g.addColorStop(1, 'rgba(' + rgb + ',0)');
-                ctx.fillStyle = g;
-                ctx.fill();
-            }
+            const pts = drawLine(ctx, h[s[0]], max, w, step, p, top, bottom, 'rgb(' + rgb + ')', 1.4, true, dpr);
+            if (!pts || si !== 0) return;
             ctx.beginPath();
             chartPath(ctx, pts);
-            ctx.lineJoin = 'round'; ctx.lineCap = 'round';
-            ctx.strokeStyle = 'rgba(' + rgb + ',.22)';
-            ctx.lineWidth = 6 * dpr;
-            ctx.stroke();
-            ctx.strokeStyle = 'rgb(' + rgb + ')';
-            ctx.lineWidth = 2 * dpr;
-            ctx.stroke();
-            ctx.beginPath();
-            ctx.arc(head[0], head[1], 5 * dpr, 0, Math.PI * 2);
-            ctx.fillStyle = 'rgba(' + rgb + ',.35)';
-            ctx.fill();
-            ctx.beginPath();
-            ctx.arc(head[0], head[1], 2.6 * dpr, 0, Math.PI * 2);
-            ctx.fillStyle = '#fff';
+            ctx.lineTo(w, hh); ctx.lineTo(pts[0][0], hh); ctx.closePath();
+            const g = ctx.createLinearGradient(0, top, 0, hh);
+            g.addColorStop(0, 'rgba(' + rgb + ',.16)');
+            g.addColorStop(1, 'rgba(' + rgb + ',0)');
+            ctx.fillStyle = g;
             ctx.fill();
         });
+        drawGlassLabels(ctx, id, hh, top, bottom, max, dpr);
     });
 }
 const PROC_COLS = [['name', 'Name', ''], ['user', 'User', ''], ['cpu', 'CPU', 'r'], ['mem', 'Memory', 'r'], ['pid', 'PID', 'r']];

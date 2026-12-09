@@ -226,6 +226,8 @@ struct Sample {
 }
 
 static LAST: Mutex<Option<Sample>> = Mutex::new(None);
+static LAST_RATES: Mutex<Option<Resources>> = Mutex::new(None);
+const MIN_SAMPLE_SECS: f64 = 0.4;
 
 fn cpu_times() -> Vec<(u64, u64)> {
     read("/proc/stat")
@@ -300,8 +302,20 @@ pub fn resources() -> Resources {
         r.load[i] = *v;
     }
     let mut last = LAST.lock().unwrap_or_else(|e| e.into_inner());
+    let mut rates = LAST_RATES.lock().unwrap_or_else(|e| e.into_inner());
+    if let (Some(prev), Some(old)) = (last.as_ref(), rates.as_ref()) {
+        if now.at.duration_since(prev.at).as_secs_f64() < MIN_SAMPLE_SECS {
+            r.cpu = old.cpu;
+            r.cores = old.cores.clone();
+            r.net_rx = old.net_rx;
+            r.net_tx = old.net_tx;
+            r.disk_read = old.disk_read;
+            r.disk_write = old.disk_write;
+            return r;
+        }
+    }
     if let Some(prev) = last.as_ref() {
-        let secs = now.at.duration_since(prev.at).as_secs_f64().max(0.05);
+        let secs = now.at.duration_since(prev.at).as_secs_f64().max(MIN_SAMPLE_SECS);
         let per = |a: u64, b: u64| (a.saturating_sub(b) as f64 / secs) as u64;
         if let (Some(p), Some(n)) = (prev.cpu.first(), now.cpu.first()) {
             r.cpu = usage(*p, *n);
@@ -315,6 +329,7 @@ pub fn resources() -> Resources {
         r.cores = vec![0.0; now.cpu.len().saturating_sub(1)];
     }
     *last = Some(now);
+    *rates = Some(r.clone());
     r
 }
 

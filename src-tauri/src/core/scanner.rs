@@ -20,7 +20,7 @@ pub struct Context {
     pub kernels: std::collections::HashSet<String>,
     pub keep_locales: std::collections::HashSet<String>,
     pub overwrite: bool,
-    pacman_keep: Option<std::collections::HashSet<String>>,
+    pacman_keep: std::cell::OnceCell<Option<std::collections::HashSet<String>>>,
     home: PathBuf,
     running: std::cell::RefCell<std::collections::HashMap<usize, bool>>,
     open_files: std::cell::OnceCell<Vec<PathBuf>>,
@@ -76,11 +76,7 @@ impl Context {
             kernels: targets::installed_kernels(),
             keep_locales: system_languages(),
             overwrite: false,
-            pacman_keep: if Path::new(targets::PACMAN_CACHE).is_dir() {
-                targets::pacman_keep()
-            } else {
-                None
-            },
+            pacman_keep: Default::default(),
             home: home.to_path_buf(),
             running: Default::default(),
             open_files: Default::default(),
@@ -150,6 +146,18 @@ impl Context {
             .entry(key)
             .or_insert_with(|| super::browsers::any_running(names));
         running.then_some(key)
+    }
+
+    fn pacman_keep(&self) -> Option<&std::collections::HashSet<String>> {
+        self.pacman_keep
+            .get_or_init(|| {
+                if Path::new(targets::PACMAN_CACHE).is_dir() {
+                    targets::pacman_keep()
+                } else {
+                    None
+                }
+            })
+            .as_ref()
     }
 
     fn pacsave_removable(&self, path: &Path) -> bool {
@@ -252,6 +260,16 @@ pub fn walk<'a>(
     others: &'a [PathBuf],
     ctx: &'a Context,
 ) -> impl Iterator<Item = DirEntry> + 'a {
+    let mut exact: std::collections::HashSet<&'a Path> = std::collections::HashSet::new();
+    let mut holders: std::collections::HashSet<&'a Path> = std::collections::HashSet::new();
+    for o in others.iter().filter(|o| o.as_path() != unit.path.as_path() && o.starts_with(&unit.path)) {
+        exact.insert(o.as_path());
+        for a in o.ancestors() {
+            if a == unit.path.as_path() || !holders.insert(a) {
+                break;
+            }
+        }
+    }
     let mut wd = WalkDir::new(&unit.path)
         .follow_links(false)
         .follow_root_links(false)
@@ -281,10 +299,7 @@ pub fn walk<'a>(
                 }
             }
             unit.delete_root
-                || !others.iter().any(|o| {
-                    o.as_path() != unit.path.as_path()
-                        && (o.as_path() == path || (e.file_type().is_dir() && o.starts_with(path)))
-                })
+                || !(exact.contains(path) || (e.file_type().is_dir() && holders.contains(path)))
         })
         .filter_map(Result::ok)
         .take_while(|_| !super::cancelled())
@@ -350,7 +365,7 @@ pub fn file_eligible(entry: &DirEntry, meta: &Metadata, unit: &Unit, ctx: &Conte
                 && ft.is_file()
                 && name.contains(".pkg.tar")
                 && (name.ends_with(".part")
-                    || ctx.pacman_keep.as_ref().map(|k| !k.contains(name.as_ref())).unwrap_or(false))
+                    || ctx.pacman_keep().map(|k| !k.contains(name.as_ref())).unwrap_or(false))
         }
         Filter::DeepBackup => {
             ft.is_file()
@@ -442,6 +457,18 @@ pub fn live_files() -> u64 {
     LIVE_DONE.load(std::sync::atomic::Ordering::Relaxed) + LIVE_ITEM.load(std::sync::atomic::Ordering::Relaxed)
 }
 
+pub fn name_rejects(entry: &DirEntry, unit: &Unit) -> bool {
+    let file = entry.file_type().is_file();
+    let name = || entry.file_name().to_string_lossy();
+    match unit.filter {
+        Filter::DeepJunk => !(file && targets::is_deep_junk_name(&name())),
+        Filter::DeepBackup => !(file && targets::is_deep_backup_name(&name())),
+        Filter::Pacsave => !(file && targets::is_pacsave_name(&name())),
+        Filter::PacmanCache => !(file && entry.depth() == 1 && name().contains(".pkg.tar")),
+        _ => false,
+    }
+}
+
 fn scan_paths(id: &str, units: &[Unit], ctx: &Context) -> ItemResult {
     let mut r = ItemResult::new(id);
     let others = ctx.others(id);
@@ -477,6 +504,9 @@ fn scan_paths(id: &str, units: &[Unit], ctx: &Context) -> ItemResult {
         note_root(&unit.path);
         for entry in walk(unit, &others, ctx) {
             note_path(entry.path());
+            if name_rejects(&entry, unit) {
+                continue;
+            }
             let Ok(meta) = entry.metadata() else { continue };
             if file_eligible(&entry, &meta, unit, ctx) {
                 r.bytes += meta.len();

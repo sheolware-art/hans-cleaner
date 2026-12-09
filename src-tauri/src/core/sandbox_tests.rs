@@ -1073,6 +1073,9 @@ fn repositories_are_toggled_with_a_backup() {
     assert_eq!(after.iter().filter(|(_, e)| !e).count(), 5, "{:?}", after);
     assert_eq!(fs::read_dir(&backup).unwrap().count(), 5, "every changed file keeps a copy");
     assert_eq!(super::packages::set_repo_in(&root, &backup, "pacman:nothere", true), Err("missing".to_string()));
+    assert!(super::packages::repos_in(&root).iter().find(|r| r.id == "pacman:core").unwrap().locked);
+    assert_eq!(super::packages::set_repo_in(&root, &backup, "pacman:core", false), Err("protected".to_string()));
+    assert!(fs::read_to_string(root.join("etc/pacman.conf")).unwrap().contains("\n[core]\nInclude"));
 }
 
 #[test]
