@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="kate">
+  <label>Kate / KWrite</label>
+  <description>Text editors</description>
+  <running type="exe">kate</running>
+  <running type="exe">kwrite</running>
+  <option id="recent">
+    <label>Recent Files</label>
+    <description>Recently opened files</description>
+    <action command="ini" search="file" path="~/.config/katerc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.local/state/katestaterc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.config/kwriterc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.local/state/kwritestaterc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.kate/config/katerc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.kate/.local/state/katestaterc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.kwrite/config/kwriterc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.kwrite/.local/state/kwritestaterc" section="Recent Files"/>
+  </option>
+</cleaner>

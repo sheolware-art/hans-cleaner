@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="filezilla">
+  <label>FileZilla</label>
+  <description>FTP client</description>
+  <running type="exe">filezilla</running>
+  <option id="recent">
+    <label>Recent Servers</label>
+    <description>Servers you connected to with Quick Connect</description>
+    <action command="delete" search="file" path="~/.config/filezilla/recentservers.xml"/>
+    <action command="delete" search="file" path="~/.var/app/org.filezillaproject.Filezilla/config/filezilla/recentservers.xml"/>
+  </option>
+</cleaner>

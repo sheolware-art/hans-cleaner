@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="spotify">
+  <label>Spotify</label>
+  <description>Music streaming</description>
+  <running type="exe">spotify</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Songs stored for faster playback</description>
+    <warning>Songs you saved for offline listening may have to be downloaded again.</warning>
+    <action command="delete" search="walk.files" path="~/.cache/spotify"/>
+    <action command="delete" search="walk.files" path="~/.var/app/com.spotify.Client/cache/spotify"/>
+    <action command="delete" search="walk.files" path="~/snap/spotify/common/.cache/spotify"/>
+  </option>
+</cleaner>

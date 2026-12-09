@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="kodi">
+  <label>Kodi</label>
+  <description>Media center</description>
+  <running type="exe">kodi</running>
+  <running type="exe">kodi.bin</running>
+  <running type="exe">kodi-x11</running>
+  <running type="exe">kodi-wayland</running>
+  <option id="temp">
+    <label>Temporary Files</label>
+    <description>Logs and temporary downloads</description>
+    <action command="delete" search="walk.files" path="~/.kodi/temp"/>
+  </option>
+  <option id="thumbnails">
+    <label>Thumbnails</label>
+    <description>Posters, fan art and thumbnails</description>
+    <warning>Kodi downloads all artwork again, which takes time and bandwidth.</warning>
+    <action command="delete" search="walk.files" path="~/.kodi/userdata/Thumbnails"/>
+  </option>
+</cleaner>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="krita">
+  <label>Krita</label>
+  <description>Painting program</description>
+  <running type="exe">krita</running>
+  <option id="recent">
+    <label>Recent Files</label>
+    <description>Recently opened files</description>
+    <action command="ini" search="file" path="~/.config/kritarc" section="RecentFiles"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.krita/config/kritarc" section="RecentFiles"/>
+  </option>
+</cleaner>

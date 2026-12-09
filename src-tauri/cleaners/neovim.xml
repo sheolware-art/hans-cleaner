@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="neovim">
+  <label>Neovim / Vim</label>
+  <description>Text editors</description>
+  <running type="exe">nvim</running>
+  <running type="exe">vim</running>
+  <option id="history">
+    <label>History</label>
+    <description>Commands, searches, registers and recent files</description>
+    <action command="delete" search="glob" path="~/.local/state/nvim/shada/*.shada"/>
+    <action command="delete" search="glob" path="~/.local/share/nvim/shada/*.shada"/>
+    <action command="delete" search="file" path="~/.vim/.netrwhist"/>
+  </option>
+  <option id="logs">
+    <label>Logs</label>
+    <description>Editor and language server logs</description>
+    <action command="delete" search="glob" path="~/.local/state/nvim/*.log"/>
+    <action command="delete" search="file" path="~/.local/state/nvim/log"/>
+  </option>
+  <option id="swap">
+    <label>Swap Files</label>
+    <description>Recovery copies of files that were being edited</description>
+    <warning>Unsaved changes from a crashed session can no longer be recovered. Close all editors first.</warning>
+    <action command="delete" search="walk.files" path="~/.local/state/nvim/swap"/>
+    <action command="delete" search="walk.files" path="~/.local/share/nvim/swap"/>
+  </option>
+</cleaner>

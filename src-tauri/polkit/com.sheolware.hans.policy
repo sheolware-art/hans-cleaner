@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE policyconfig PUBLIC
+ "-//freedesktop//DTD PolicyKit Policy Configuration 1.0//EN"
+ "http://www.freedesktop.org/standards/PolicyKit/1/policyconfig.dtd">
+<policyconfig>
+  <vendor>Sheolware</vendor>
+  <vendor_url>https://www.sheolware.com</vendor_url>
+  <action id="com.sheolware.hans.helper">
+    <description>Clean system files with Hans Cleaner</description>
+    <message>Authentication is required to clean system caches, logs and packages</message>
+    <defaults>
+      <allow_any>auth_admin</allow_any>
+      <allow_inactive>auth_admin</allow_inactive>
+      <allow_active>auth_admin_keep</allow_active>
+    </defaults>
+    <annotate key="org.freedesktop.policykit.exec.path">/usr/bin/hans-cleaner</annotate>
+    <annotate key="org.freedesktop.policykit.exec.argv1">--elevated-helper</annotate>
+  </action>
+</policyconfig>

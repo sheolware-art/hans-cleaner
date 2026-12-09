@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="heroic">
+  <label>Heroic Games Launcher</label>
+  <description>Game launcher</description>
+  <running type="exe">heroic</running>
+  <option id="logs">
+    <label>Logs</label>
+    <description>Game and launcher logs</description>
+    <action command="delete" search="walk.files" path="~/.config/heroic/logs"/>
+    <action command="delete" search="walk.files" path="~/.var/app/com.heroicgameslauncher.hgl/config/heroic/logs"/>
+  </option>
+  <option id="images">
+    <label>Cache</label>
+    <description>Game covers and artwork</description>
+    <action command="delete" search="walk.files" path="~/.config/heroic/images-cache"/>
+    <action command="delete" search="walk.files" path="~/.var/app/com.heroicgameslauncher.hgl/config/heroic/images-cache"/>
+  </option>
+</cleaner>

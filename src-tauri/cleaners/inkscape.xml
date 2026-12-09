@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="inkscape">
+  <label>Inkscape</label>
+  <description>Vector graphics editor</description>
+  <running type="exe">inkscape</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Rendered previews and extension files</description>
+    <action command="delete" search="walk.files" path="~/.cache/inkscape"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.inkscape.Inkscape/cache/inkscape"/>
+  </option>
+</cleaner>

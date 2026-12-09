@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="gnome-software">
+  <label>GNOME Software</label>
+  <description>App store</description>
+  <running type="exe">gnome-software</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Screenshots and app information</description>
+    <action command="delete" search="walk.files" path="~/.cache/gnome-software"/>
+  </option>
+</cleaner>

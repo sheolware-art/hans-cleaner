@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="googleearth">
+  <label>Google Earth</label>
+  <description>Maps and satellite images</description>
+  <running type="exe">googleearth-bin</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Downloaded map tiles and temporary files</description>
+    <action command="delete" search="walk.files" path="~/.googleearth/Cache"/>
+    <action command="delete" search="walk.files" path="~/.googleearth/Temp"/>
+  </option>
+</cleaner>

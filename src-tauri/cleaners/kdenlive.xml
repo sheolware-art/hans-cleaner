@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="kdenlive">
+  <label>Kdenlive</label>
+  <description>Video editor</description>
+  <running type="exe">kdenlive</running>
+  <option id="recent">
+    <label>Recent Files</label>
+    <description>Recently opened files</description>
+    <action command="ini" search="file" path="~/.config/kdenliverc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.kdenlive/config/kdenliverc" section="Recent Files"/>
+  </option>
+</cleaner>

@@ -1,0 +1,20 @@
+{
+  "name": "hans-cleaner",
+  "description": "Hans Cleaner - Linux System Cleaner",
+  "homepage": "https://www.sheolware.com",
+  "author": "Sheolware (https://www.sheolware.com)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "tauri": "tauri",
+    "dev": "tauri dev",
+    "build": "tauri build --no-bundle"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.0.0"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.11.4"
+  },
+  "license": "GPL-3.0-or-later"
+}

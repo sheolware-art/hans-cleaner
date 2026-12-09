@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="geany">
+  <label>Geany</label>
+  <description>Text editors</description>
+  <running type="exe">geany</running>
+  <option id="recent">
+    <label>Recent Files</label>
+    <description>Recently opened files</description>
+    <action command="ini" search="file" path="~/.config/geany/geany.conf" section="files" parameter="recent_files"/>
+    <action command="ini" search="file" path="~/.config/geany/geany.conf" section="files" parameter="recent_projects"/>
+  </option>
+</cleaner>

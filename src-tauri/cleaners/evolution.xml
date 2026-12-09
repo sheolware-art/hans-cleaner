@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="evolution">
+  <label>Evolution</label>
+  <description>Mail client</description>
+  <running type="exe">evolution</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Downloaded images and temporary files</description>
+    <action command="delete" search="walk.files" path="~/.cache/evolution"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.gnome.Evolution/cache/evolution"/>
+  </option>
+</cleaner>

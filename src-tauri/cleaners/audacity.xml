@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="audacity">
+  <label>Audacity</label>
+  <description>Audio editor</description>
+  <running type="exe">audacity</running>
+  <option id="recent">
+    <label>Recent Files</label>
+    <description>Recently opened files</description>
+    <action command="ini" search="file" path="~/.config/audacity/audacity.cfg" section="RecentFiles"/>
+    <action command="ini" search="file" path="~/.audacity-data/audacity.cfg" section="RecentFiles"/>
+    <action command="ini" search="file" path="~/.var/app/org.audacityteam.Audacity/config/audacity/audacity.cfg" section="RecentFiles"/>
+  </option>
+</cleaner>

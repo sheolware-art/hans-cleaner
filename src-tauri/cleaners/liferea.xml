@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="liferea">
+  <label>Liferea</label>
+  <description>News reader</description>
+  <running type="exe">liferea</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Downloaded images and favicons</description>
+    <action command="delete" search="walk.files" path="~/.cache/liferea"/>
+  </option>
+</cleaner>

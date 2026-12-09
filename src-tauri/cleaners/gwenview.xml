@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="gwenview">
+  <label>Gwenview</label>
+  <description>Image viewer</description>
+  <running type="exe">gwenview</running>
+  <option id="recent">
+    <label>Recent Folders</label>
+    <description>Recently opened folders and files</description>
+    <action command="delete" search="walk.files" path="~/.local/share/gwenview/recentfolders"/>
+    <action command="delete" search="walk.files" path="~/.local/share/gwenview/recenturls"/>
+    <action command="ini" search="file" path="~/.config/gwenviewrc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.local/state/gwenviewstaterc" section="Recent Files"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.kde.gwenview/data/gwenview/recentfolders"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.kde.gwenview/data/gwenview/recenturls"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.gwenview/config/gwenviewrc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.gwenview/.local/state/gwenviewstaterc" section="Recent Files"/>
+  </option>
+</cleaner>

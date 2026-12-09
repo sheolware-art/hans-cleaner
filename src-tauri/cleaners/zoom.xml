@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="zoom">
+  <label>Zoom</label>
+  <description>Video meetings</description>
+  <running type="exe">zoom</running>
+  <option id="logs">
+    <label>Logs</label>
+    <description>Diagnostic logs</description>
+    <action command="delete" search="walk.files" path="~/.zoom/logs"/>
+    <action command="delete" search="walk.files" path="~/.var/app/us.zoom.Zoom/.zoom/logs"/>
+  </option>
+</cleaner>

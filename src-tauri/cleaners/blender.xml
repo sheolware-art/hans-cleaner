@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="blender">
+  <label>Blender</label>
+  <description>3D creation suite</description>
+  <running type="exe">blender</running>
+  <option id="recent">
+    <label>Recent Files</label>
+    <description>Recently opened files</description>
+    <action command="delete" search="glob" path="~/.config/blender/*/config/recent-files.txt"/>
+    <action command="delete" search="glob" path="~/.var/app/org.blender.Blender/config/blender/*/config/recent-files.txt"/>
+  </option>
+</cleaner>

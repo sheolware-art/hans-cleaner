@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="shotwell">
+  <label>Shotwell</label>
+  <description>Photo manager</description>
+  <running type="exe">shotwell</running>
+  <option id="thumbnails">
+    <label>Thumbnails</label>
+    <description>Thumbnail cache of your photo library</description>
+    <action command="delete" search="walk.files" path="~/.cache/shotwell"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.gnome.Shotwell/cache/shotwell"/>
+  </option>
+</cleaner>

@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="felt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#2c3a24"/>
+      <stop offset="0.45" stop-color="#55703f"/>
+      <stop offset="1" stop-color="#26321f"/>
+    </linearGradient>
+    <linearGradient id="brimTop" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4d6639"/>
+      <stop offset="1" stop-color="#2a3822"/>
+    </linearGradient>
+    <linearGradient id="brimUnder" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#26321f"/>
+      <stop offset="1" stop-color="#18200f"/>
+    </linearGradient>
+    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#1c1610"/>
+      <stop offset="0.45" stop-color="#3a2c1d"/>
+      <stop offset="1" stop-color="#17120c"/>
+    </linearGradient>
+    <linearGradient id="vane" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9dcc0"/>
+      <stop offset="0.25" stop-color="#b98a4e"/>
+      <stop offset="1" stop-color="#7a4b22"/>
+    </linearGradient>
+    <clipPath id="crownClip">
+      <path id="crownShape" d="M150 352 C148 282 158 214 186 178 Q214 156 241 170 Q256 180 271 170 Q298 156 326 178 C354 214 364 282 362 352 Z"/>
+    </clipPath>
+    <clipPath id="vaneClip">
+      <path d="M0 -14 C-34 -70 -34 -196 0 -276 C34 -196 34 -70 0 -14 Z"/>
+    </clipPath>
+  </defs>
+
+  <g transform="translate(256 256) scale(1.28) translate(-257 -241)">
+  <path d="M62 344 C92 322 128 330 160 340 Q256 368 352 340 C384 330 420 322 450 344 C436 384 360 404 256 404 C152 404 76 384 62 344 Z" fill="url(#brimUnder)"/>
+  <path d="M62 344 C92 322 128 330 160 340 Q256 368 352 340 C384 330 420 322 450 344 C420 336 390 342 352 354 Q256 384 160 354 C122 342 92 336 62 344 Z" fill="url(#brimTop)"/>
+
+  <path d="M62 344 C76 384 152 404 256 404 C360 404 436 384 450 344" stroke="#7d9c60" stroke-width="3" fill="none" opacity="0.7"/>
+  <path d="M150 352 C148 282 158 214 186 178 Q214 156 241 170 Q256 180 271 170 Q298 156 326 178 C354 214 364 282 362 352 Q256 376 150 352 Z" fill="url(#felt)"/>
+  <path d="M241 170 Q256 180 271 170 Q264 230 256 300 Q248 230 241 170 Z" fill="#1f2a18" opacity="0.55"/>
+  <path d="M190 190 C176 230 170 280 172 330" stroke="#8fae6e" stroke-width="6" fill="none" stroke-linecap="round" opacity="0.35"/>
+
+  <g clip-path="url(#crownClip)">
+    <path d="M140 300 Q256 322 372 300 L372 400 L140 400 Z" fill="url(#band)"/>
+    <path d="M140 306 Q256 328 372 306" stroke="#c9a24a" stroke-width="4" fill="none" opacity="0.9"/>
+  </g>
+  <path d="M150 352 Q256 376 362 352" stroke="#141a0d" stroke-width="3" fill="none" opacity="0.6"/>
+
+  <g transform="translate(338 330) rotate(24)">
+    <path d="M0 -14 C-34 -70 -34 -196 0 -276 C34 -196 34 -70 0 -14 Z" fill="url(#vane)"/>
+    <g clip-path="url(#vaneClip)" stroke="#3b2412" stroke-width="7" opacity="0.75">
+      <path d="M-40 -60 L40 -76"/>
+      <path d="M-40 -96 L40 -112"/>
+      <path d="M-40 -132 L40 -148"/>
+      <path d="M-40 -168 L40 -184"/>
+      <path d="M-40 -204 L40 -220"/>
+    </g>
+    <path d="M0 6 L0 -270" stroke="#f1e6cf" stroke-width="4" stroke-linecap="round"/>
+  </g>
+  <circle cx="336" cy="322" r="10" fill="#c9a24a" stroke="#6e5420" stroke-width="2"/>
+  </g>
+</svg>

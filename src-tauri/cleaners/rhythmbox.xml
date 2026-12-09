@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="rhythmbox">
+  <label>Rhythmbox</label>
+  <description>Music player</description>
+  <running type="exe">rhythmbox</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Album art and downloaded covers</description>
+    <action command="delete" search="walk.files" path="~/.cache/rhythmbox"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.gnome.Rhythmbox3/cache/rhythmbox"/>
+  </option>
+</cleaner>

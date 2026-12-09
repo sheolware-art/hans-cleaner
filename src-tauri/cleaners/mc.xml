@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="mc">
+  <label>Midnight Commander</label>
+  <description>File manager</description>
+  <running type="exe">mc</running>
+  <option id="history">
+    <label>History</label>
+    <description>Typed commands, visited folders and cursor positions</description>
+    <action command="delete" search="file" path="~/.local/share/mc/history"/>
+    <action command="delete" search="file" path="~/.local/share/mc/filepos"/>
+    <action command="delete" search="file" path="~/.mc/history"/>
+    <action command="delete" search="file" path="~/.mc/filepos"/>
+  </option>
+</cleaner>

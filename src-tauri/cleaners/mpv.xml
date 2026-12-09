@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="mpv">
+  <label>mpv</label>
+  <description>Media player</description>
+  <running type="exe">mpv</running>
+  <option id="positions">
+    <label>Playback Positions</label>
+    <description>Where each video was stopped</description>
+    <action command="delete" search="walk.files" path="~/.local/state/mpv/watch_later"/>
+    <action command="delete" search="walk.files" path="~/.config/mpv/watch_later"/>
+    <action command="delete" search="walk.files" path="~/.var/app/io.mpv.Mpv/config/mpv/watch_later"/>
+  </option>
+</cleaner>

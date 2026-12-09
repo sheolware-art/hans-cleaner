@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="gedit">
+  <label>gedit</label>
+  <description>Text editors</description>
+  <running type="exe">gedit</running>
+  <option id="positions">
+    <label>Reading Positions</label>
+    <description>Cursor position and settings of each opened file</description>
+    <action command="delete" search="file" path="~/.local/share/gedit/gedit-metadata.xml"/>
+    <action command="delete" search="file" path="~/.var/app/org.gnome.gedit/data/gedit/gedit-metadata.xml"/>
+  </option>
+</cleaner>

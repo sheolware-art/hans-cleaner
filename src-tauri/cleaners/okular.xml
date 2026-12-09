@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="okular">
+  <label>Okular</label>
+  <description>Document viewer</description>
+  <running type="exe">okular</running>
+  <option id="recent">
+    <label>Recent Documents</label>
+    <description>Recently opened documents</description>
+    <action command="ini" search="file" path="~/.config/okularrc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.local/state/okularstaterc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.okular/config/okularrc" section="Recent Files"/>
+    <action command="ini" search="file" path="~/.var/app/org.kde.okular/.local/state/okularstaterc" section="Recent Files"/>
+  </option>
+  <option id="docdata">
+    <label>Reading Positions</label>
+    <description>Last page and view settings of each document</description>
+    <warning>Annotations of documents that were not saved into the file itself are stored here too and are lost.</warning>
+    <action command="delete" search="walk.files" path="~/.local/share/okular/docdata"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.kde.okular/data/okular/docdata"/>
+  </option>
+</cleaner>

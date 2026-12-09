@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="lutris">
+  <label>Lutris</label>
+  <description>Game launcher</description>
+  <running type="exe">lutris</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Downloaded installers and runtime files</description>
+    <warning>Games that are not finished installing must be downloaded again.</warning>
+    <action command="delete" search="walk.files" path="~/.cache/lutris"/>
+    <action command="delete" search="walk.files" path="~/.var/app/net.lutris.Lutris/cache/lutris"/>
+  </option>
+</cleaner>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="pidgin">
+  <label>Pidgin</label>
+  <description>Instant messenger</description>
+  <running type="exe">pidgin</running>
+  <option id="logs">
+    <label>Chat Logs</label>
+    <description>Saved conversations</description>
+    <warning>Your saved conversations are deleted for good.</warning>
+    <action command="delete" search="walk.files" path="~/.purple/logs"/>
+  </option>
+  <option id="icons">
+    <label>Buddy Icons</label>
+    <description>Downloaded contact pictures</description>
+    <action command="delete" search="walk.files" path="~/.purple/icons"/>
+  </option>
+</cleaner>

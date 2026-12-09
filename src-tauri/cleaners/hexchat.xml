@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="hexchat">
+  <label>HexChat</label>
+  <description>IRC client</description>
+  <running type="exe">hexchat</running>
+  <option id="logs">
+    <label>Chat Logs</label>
+    <description>Saved conversations</description>
+    <warning>Your saved IRC conversations are deleted for good.</warning>
+    <action command="delete" search="walk.files" path="~/.config/hexchat/logs"/>
+    <action command="delete" search="walk.files" path="~/.var/app/io.github.Hexchat/config/hexchat/logs"/>
+  </option>
+  <option id="scrollback">
+    <label>Scrollback</label>
+    <description>Text shown again when a channel is reopened</description>
+    <action command="delete" search="walk.files" path="~/.config/hexchat/scrollback"/>
+    <action command="delete" search="walk.files" path="~/.var/app/io.github.Hexchat/config/hexchat/scrollback"/>
+  </option>
+</cleaner>

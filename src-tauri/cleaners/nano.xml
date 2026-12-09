@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="nano">
+  <label>nano</label>
+  <description>Text editors</description>
+  <running type="exe">nano</running>
+  <option id="history">
+    <label>History</label>
+    <description>Search history and cursor positions</description>
+    <action command="delete" search="file" path="~/.local/share/nano/search_history"/>
+    <action command="delete" search="file" path="~/.local/share/nano/filepos_history"/>
+    <action command="delete" search="file" path="~/.nano/search_history"/>
+    <action command="delete" search="file" path="~/.nano/filepos_history"/>
+  </option>
+</cleaner>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="calibre">
+  <label>calibre</label>
+  <description>E-book manager</description>
+  <running type="exe">calibre</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Cover thumbnails and temporary files</description>
+    <action command="delete" search="walk.files" path="~/.cache/calibre"/>
+    <action command="delete" search="walk.files" path="~/.var/app/com.calibre_ebook.calibre/cache/calibre"/>
+  </option>
+</cleaner>

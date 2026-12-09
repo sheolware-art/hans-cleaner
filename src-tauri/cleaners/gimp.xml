@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="gimp">
+  <label>GIMP</label>
+  <description>Image editor</description>
+  <running type="exe">gimp</running>
+  <running type="exe">gimp-2.10</running>
+  <running type="exe">gimp-3.0</running>
+  <option id="tmp">
+    <label>Temporary Files</label>
+    <description>Swap and temporary image files</description>
+    <action command="delete" search="glob" path="~/.config/GIMP/*/tmp/*"/>
+    <action command="delete" search="glob" path="~/.var/app/org.gimp.GIMP/config/GIMP/*/tmp/*"/>
+    <action command="delete" search="glob" path="~/snap/gimp/current/.config/GIMP/*/tmp/*"/>
+  </option>
+  <option id="backups">
+    <label>Crash Backups</label>
+    <description>Images saved after a crash</description>
+    <warning>These are copies of images that were open when GIMP crashed. Check that you do not need them.</warning>
+    <action command="delete" search="glob" path="~/.config/GIMP/*/backups/*"/>
+    <action command="delete" search="glob" path="~/.var/app/org.gimp.GIMP/config/GIMP/*/backups/*"/>
+  </option>
+</cleaner>

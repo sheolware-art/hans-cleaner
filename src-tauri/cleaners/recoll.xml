@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="recoll">
+  <label>Recoll</label>
+  <description>Desktop search</description>
+  <running type="exe">recollindex</running>
+  <running type="exe">recoll</running>
+  <option id="index">
+    <label>Search Index</label>
+    <description>Index of your documents</description>
+    <warning>Searches find nothing until Recoll indexes your files again, which can take a long time.</warning>
+    <action command="delete" search="walk.files" path="~/.recoll/xapiandb"/>
+  </option>
+  <option id="logs">
+    <label>Logs</label>
+    <description>Indexer log</description>
+    <action command="delete" search="file" path="~/.recoll/idxstatus.txt"/>
+  </option>
+</cleaner>

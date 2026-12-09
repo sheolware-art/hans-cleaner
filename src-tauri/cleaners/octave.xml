@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="octave">
+  <label>GNU Octave</label>
+  <description>Numerical computing</description>
+  <running type="exe">octave</running>
+  <running type="exe">octave-gui</running>
+  <option id="history">
+    <label>History</label>
+    <description>Typed commands</description>
+    <action command="delete" search="file" path="~/.local/share/octave/history"/>
+    <action command="delete" search="file" path="~/.octave_hist"/>
+  </option>
+</cleaner>

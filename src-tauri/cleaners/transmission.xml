@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="transmission">
+  <label>Transmission</label>
+  <description>BitTorrent client</description>
+  <running type="exe">transmission-gtk</running>
+  <running type="exe">transmission-qt</running>
+  <running type="exe">transmission-daemon</running>
+  <option id="blocklists">
+    <label>Blocklists</label>
+    <description>Downloaded peer blocklists</description>
+    <warning>Blocklists are downloaded again when Transmission next updates them.</warning>
+    <action command="delete" search="walk.files" path="~/.config/transmission/blocklists"/>
+    <action command="delete" search="walk.files" path="~/.config/transmission-daemon/blocklists"/>
+    <action command="delete" search="walk.files" path="~/.var/app/com.transmissionbt.Transmission/config/transmission/blocklists"/>
+  </option>
+</cleaner>

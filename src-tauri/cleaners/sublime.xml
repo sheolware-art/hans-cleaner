@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="sublime">
+  <label>Sublime Text</label>
+  <description>Text editors</description>
+  <running type="exe">sublime_text</running>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Symbol index and package cache</description>
+    <action command="delete" search="walk.files" path="~/.cache/sublime-text"/>
+    <action command="delete" search="walk.files" path="~/.cache/sublime-text-3"/>
+  </option>
+</cleaner>

@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="blue">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Hans Cleaner</title>
+<link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+
+<div class="app" id="app">
+
+  <div class="splash" id="splash">
+    <div class="splash-logo">
+      <div class="splash-ring"></div>
+      <div class="splash-burst"></div>
+      <svg class="splash-h" viewBox="0 0 80 90" width="78" height="88" aria-hidden="true">
+        <defs>
+          <linearGradient id="hGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stop-color="#ff7a9c"/>
+            <stop offset=".55" stop-color="#ffb45e"/>
+            <stop offset="1" stop-color="#ffdd60"/>
+          </linearGradient>
+          <linearGradient id="hShade" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fff" stop-opacity=".55"/>
+            <stop offset=".45" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <linearGradient id="hShine" x1="0" y1="0" x2="1" y2="0">
+            <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+            <stop offset=".5" stop-color="#fff" stop-opacity=".85"/>
+            <stop offset="1" stop-color="#fff" stop-opacity="0"/>
+          </linearGradient>
+          <clipPath id="hClip"><path d="M8 4h17v33h30V4h17v82H55V53H25v33H8z"/></clipPath>
+        </defs>
+        <path class="h-fill" d="M8 4h17v33h30V4h17v82H55V53H25v33H8z" fill="url(#hGrad)"/>
+        <path class="h-fill" d="M8 4h17v33h30V4h17v82H55V53H25v33H8z" fill="url(#hShade)"/>
+        <g clip-path="url(#hClip)"><rect class="h-shine" x="-40" y="-10" width="26" height="110" fill="url(#hShine)"/></g>
+        <path class="h-stroke" d="M8 4h17v33h30V4h17v82H55V53H25v33H8z" pathLength="1" stroke="url(#hGrad)"/>
+      </svg>
+    </div>
+    <div class="splash-title">Hans</div>
+    <div class="splash-sub" data-i18n="LINUX SYSTEM CLEANER">LINUX SYSTEM CLEANER</div>
+  </div>
+
+  <aside class="sidebar" data-drag>
+    <div class="brand" data-drag>
+      <span class="brand-mark" data-drag>H</span>
+      <div class="brand-text" data-drag>
+        <strong data-drag><span class="brand-hans" data-drag>ans</span><span class="by-line" data-drag>by sheolware</span></strong>
+        <small data-drag data-i18n="LINUX SYSTEM CLEANER">LINUX SYSTEM CLEANER</small>
+      </div>
+    </div>
+
+    <nav class="nav" aria-label="Menu">
+      <button type="button" class="nav-item on" id="navHome">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.8 2.2L22 18l-2.2.8L19 21l-.8-2.2L16 18l2.2-.8z"/></svg>
+        <span data-i18n="Cleaning">Cleaning</span>
+      </button>
+      <button type="button" class="nav-item" id="toolsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+        <span data-i18n="Tools">Tools</span>
+      </button>
+      <button type="button" class="nav-item sys-nav" id="sysNavSystem" data-sys="system">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+        <span data-i18n="System">System</span>
+      </button>
+      <button type="button" class="nav-item sys-nav" id="sysNavProcesses" data-sys="processes">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="6" width="12" height="12" rx="2"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+        <span data-i18n="Processes">Processes</span>
+      </button>
+      <button type="button" class="nav-item sys-nav" id="sysNavStartup" data-sys="startup">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.8 0"/></svg>
+        <span data-i18n="Startup">Startup</span>
+      </button>
+      <button type="button" class="nav-item sys-nav" id="sysNavPackages" data-sys="packages">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 8l-9-5-9 5 9 5 9-5z"/><path d="M3 8v8l9 5 9-5V8"/><path d="M12 13v8"/></svg>
+        <span data-i18n="Packages">Packages</span>
+      </button>
+      <button type="button" class="nav-item" id="settingsBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.6a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span data-i18n="Settings">Settings</span>
+      </button>
+      <button type="button" class="nav-item" id="securityBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+        <span data-i18n="Security">Security</span>
+      </button>
+      <button type="button" class="nav-item" id="themeBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4 4h-2.2a1.8 1.8 0 0 0-1.3 3.1A1.6 1.6 0 0 1 12 22z"/><circle cx="7.5" cy="11" r="1.2"/><circle cx="10.5" cy="7" r="1.2"/><circle cx="15.5" cy="7.5" r="1.2"/></svg>
+        <span data-i18n="Theme">Theme</span>
+      </button>
+      <button type="button" class="nav-item" id="bellBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span data-i18n="Notifications">Notifications</span>
+        <span class="bell-badge" id="bellBadge">0</span>
+      </button>
+    </nav>
+
+    <div class="side-section side-stats" id="sideStats"></div>
+
+    <div class="side-bottom">
+      <button type="button" class="nav-item exit-btn" id="exitBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="M16 17l5-5-5-5"/><path d="M21 12H9"/></svg>
+        <span data-i18n="Quit">Quit</span>
+      </button>
+    </div>
+  </aside>
+
+  <div class="main-view">
+    <header class="content-top" data-drag>
+      <ol class="steps" id="steps" data-drag>
+        <li class="step" data-step="1"><span class="step-num">1</span><span class="step-text"><strong data-i18n="Scan">Scan</strong><small data-i18n="Find junk files">Find junk files</small></span></li>
+        <li class="step-line" aria-hidden="true"></li>
+        <li class="step" data-step="2"><span class="step-num">2</span><span class="step-text"><strong data-i18n="Review">Review</strong><small data-i18n="Check what was found">Check what was found</small></span></li>
+        <li class="step-line" aria-hidden="true"></li>
+        <li class="step" data-step="3"><span class="step-num">3</span><span class="step-text"><strong data-i18n="Clean">Clean</strong><small data-i18n="Free up space">Free up space</small></span></li>
+      </ol>
+    </header>
+
+    <div class="content-grid">
+      <section class="hero" id="hero">
+        <div class="safety-row" id="safetyRow"></div>
+        <div class="stage">
+          <div class="big-wrap">
+            <div class="back" id="scanBtn" role="button" tabindex="0">
+              <div class="spot-shadow"></div>
+              <div class="mid">
+                <div class="spot-main"></div>
+                <div class="btn">
+                  <div class="spot-light"></div>
+                  <div class="center">
+                    <div class="counter" id="counter">0</div>
+                    <div class="status" id="status"></div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="activity-bar">
+          <div class="activity-text" id="hint"></div>
+        </div>
+        <button type="button" class="main-action" id="mainAction">SCAN</button>
+        <div class="scan-log" id="scanLog" aria-hidden="true"></div>
+        <div class="progress-box">
+          <div class="seg-bar" id="segBar"></div>
+          <div class="meta-row">
+            <span><span data-i18n="TOTAL">TOTAL</span> <b id="heroSize">—</b></span>
+            <span class="meta-right"><span><span data-i18n="Time">Time</span> <b id="heroTime">—</b></span><span class="pct" id="heroPct">0%</span></span>
+          </div>
+          <div class="disk-row" id="diskBar">
+            <span class="disk-label">Disk</span>
+            <span class="root-chip" id="rootChip">ROOT</span>
+            <span class="disk-track"><span class="disk-fill" id="diskFill"></span></span>
+            <span class="disk-free" id="diskFree">—</span>
+            <span class="disk-total" id="diskTotal">—</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="areas">
+        <div class="areas-head">
+          <h2 data-i18n="Choose what to clean">Choose what to clean</h2>
+          <button type="button" class="link-btn" id="editSelBtn" data-i18n="Edit selection">Edit selection</button>
+        </div>
+        <div class="list-tabs" id="listTabs" role="tablist">
+          <button type="button" class="list-tab active" data-group="basic" role="tab"><span class="lt-name">Basic</span><span class="lt-value"></span></button>
+          <button type="button" class="list-tab" data-group="advanced" role="tab"><span class="lt-name">Advanced</span><span class="lt-value"></span></button>
+        </div>
+        <section class="actions" id="actionsList"></section>
+        <p class="areas-note" data-i18n="Tap an area to see and choose its items.">Tap an area to see and choose its items.</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="notif-backdrop" id="notifBackdrop"></div>
+  <div class="notif-panel" id="notifPanel">
+    <header class="notif-header">
+      <h2>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+          <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+        <span data-i18n="Notifications">Notifications</span>
+        <span class="notif-count" id="notifCount">0</span>
+      </h2>
+      <button class="notif-clear" id="notifClear" data-i18n="Clear">Clear</button>
+    </header>
+    <div class="notif-body" id="notifList"></div>
+
+    <div class="brand-footer">
+      <div class="brand-name">SHEOLWARE</div>
+      <a class="brand-link" href="https://www.sheolware.com" target="_blank" rel="noopener">
+        www.sheolware.com
+      </a>
+      <div class="brand-version" id="brandVersion">Hans v1.0.3</div>
+    </div>
+  </div>
+
+  <div class="settings-panel" id="settingsPanel">
+    <header class="panel-header">
+      <div class="panel-header-left">
+        <button class="back-btn" id="closeSettings" data-tip-right="Back" data-i18n-tip-right="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <h2 id="settingsTitle" data-i18n="Settings">Settings</h2>
+      </div>
+      <div class="save-indicator" id="saveIndicator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+        <span data-i18n="Saved">Saved</span>
+      </div>
+    </header>
+    <div class="panel-body" id="settingsBody"></div>
+  </div>
+
+  <div class="tools-panel" id="toolsPanel">
+    <header class="panel-header">
+      <div class="panel-header-left">
+        <button class="back-btn" id="closeTools" data-tip-right="Back" data-i18n-tip-right="Back">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 12H5M12 19l-7-7 7-7"/>
+          </svg>
+        </button>
+        <h2 data-i18n="Tools">Tools</h2>
+      </div>
+    </header>
+    <div class="panel-body">
+      <div class="tool-hint" data-i18n="System maintenance &amp; data security tools">System maintenance &amp; data security tools</div>
+      <section class="setting-group" id="toolsList"></section>
+    </div>
+  </div>
+
+  <div class="sys-panel" id="sysPanel">
+    <header class="panel-header">
+      <div class="panel-header-left">
+        <h2 id="sysTitle">System</h2>
+        <div class="settings-tabs sys-tabs" id="sysTabs"></div>
+      </div>
+      <div class="sys-tools">
+        <input type="text" class="sys-search" id="sysSearch" spellcheck="false" autocomplete="off">
+        <button type="button" class="mini-btn" id="sysRefresh" data-i18n="Refresh">Refresh</button>
+      </div>
+    </header>
+    <div class="panel-body" id="sysBody"></div>
+  </div>
+
+  <div class="theme-panel" id="themePanel">
+    <header class="panel-header">
+      <div class="panel-header-left">
+        <h2 data-i18n="Theme">Theme</h2>
+      </div>
+      <div class="save-indicator" id="themeSaveIndicator">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        <span data-i18n="Saved">Saved</span>
+      </div>
+    </header>
+    <div class="panel-body">
+      <div class="section-header"><h2 data-i18n="Accent color">Accent color</h2></div>
+      <div class="theme-grid" id="themeGrid"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="confirmModal">
+    <div class="modal-card">
+      <div class="modal-icon warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+      </div>
+      <h3 data-i18n="Start Cleaning?">Start Cleaning?</h3>
+      <p id="confirmText"><strong id="confirmSize">0 B</strong> of data will be deleted. This cannot be undone.</p>
+      <div class="modal-list" id="confirmList"></div>
+      <div class="modal-warnings" id="confirmWarnings"></div>
+      <label class="ack-row" id="confirmAckRow">
+        <input type="checkbox" id="confirmAck">
+        <span class="ack-box"></span>
+        <span data-i18n="I understand the risks above. This cannot be undone.">I understand the risks above. This cannot be undone.</span>
+      </label>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelClean" data-i18n="CANCEL">CANCEL</button>
+        <button class="btn-confirm" id="confirmClean">CLEAN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-card result-card">
+      <div class="modal-icon success" id="resultIcon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <polyline points="20 6 9 17 4 12"/>
+        </svg>
+      </div>
+      <h3 id="resultTitle">Cleaning Complete</h3>
+      <p id="resultSub">Your system is now cleaner and faster.</p>
+      <div class="result-stats">
+        <div class="stat"><span class="stat-value" id="statFreed">1.8 GB</span><span class="stat-label" id="statFreedLabel">Freed</span></div>
+        <div class="stat"><span class="stat-value" id="statFiles">1,247</span><span class="stat-label" id="statFilesLabel">Files</span></div>
+        <div class="stat"><span class="stat-value" id="statTime">12.3s</span><span class="stat-label" data-i18n="Time">Time</span></div>
+      </div>
+      <div class="result-issues" id="resultIssues"></div>
+      <div class="result-files" id="resultFiles"></div>
+      <pre class="tool-output" id="resultOutput"></pre>
+      <div class="modal-actions">
+        <button class="btn-confirm-exit" id="resultAction" style="display:none">MOVE TO TRASH</button>
+        <button class="btn-confirm green" id="closeResult" style="flex:1" data-i18n="OK">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="detailModal">
+    <div class="modal-card detail-card">
+      <div class="detail-header">
+        <div class="detail-icon" id="detailIcon"></div>
+        <div style="flex:1; min-width:0;">
+          <h3 id="detailTitle">Category</h3>
+          <p id="detailSub">n items</p>
+        </div>
+      </div>
+      <div class="detail-sub-list" id="detailSubList"></div>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="closeDetail" data-i18n="CLOSE">CLOSE</button>
+        <button class="btn-confirm" id="cleanThis">CLEAN</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <div class="modal-backdrop" id="toolConfirmModal">
+    <div class="modal-card">
+      <div class="modal-icon warn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9L1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg>
+      </div>
+      <h3 id="toolConfirmTitle">Confirm</h3>
+      <p id="toolConfirmText"></p>
+      <div class="modal-actions">
+        <button class="btn-cancel" id="cancelTool" data-i18n="CANCEL">CANCEL</button>
+        <button class="btn-confirm-exit" id="confirmTool" data-i18n="RUN">RUN</button>
+      </div>
+    </div>
+  </div>
+
+<script src="i18n.js"></script>
+<script src="main.js"></script>
+</body>
+</html>

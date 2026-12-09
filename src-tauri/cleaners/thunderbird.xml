@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="thunderbird">
+  <label>Thunderbird</label>
+  <description>Mail client</description>
+  <running type="exe">thunderbird</running>
+  <running type="exe">thunderbird-bin</running>
+  <option id="crash">
+    <label>Crash Reports</label>
+    <description>Crash dumps and unsent crash reports</description>
+    <action command="delete" search="walk.files" path="~/.thunderbird/Crash Reports"/>
+    <action command="delete" search="glob" path="~/.thunderbird/*/minidumps/*"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.mozilla.Thunderbird/.thunderbird/Crash Reports"/>
+    <action command="delete" search="glob" path="~/.var/app/org.mozilla.Thunderbird/.thunderbird/*/minidumps/*"/>
+    <action command="delete" search="walk.files" path="~/snap/thunderbird/common/.thunderbird/Crash Reports"/>
+    <action command="delete" search="glob" path="~/snap/thunderbird/common/.thunderbird/*/minidumps/*"/>
+  </option>
+  <option id="telemetry">
+    <label>Telemetry</label>
+    <description>Usage reports waiting to be sent</description>
+    <action command="delete" search="glob" path="~/.thunderbird/*/datareporting/archived/*"/>
+    <action command="delete" search="glob" path="~/.thunderbird/*/saved-telemetry-pings/*"/>
+    <action command="delete" search="glob" path="~/.var/app/org.mozilla.Thunderbird/.thunderbird/*/saved-telemetry-pings/*"/>
+    <action command="delete" search="glob" path="~/snap/thunderbird/common/.thunderbird/*/saved-telemetry-pings/*"/>
+  </option>
+</cleaner>

@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="libreoffice">
+  <label>LibreOffice</label>
+  <description>Office suite</description>
+  <running type="exe">soffice.bin</running>
+  <option id="backup">
+    <label>Backup Copies</label>
+    <description>Automatic backup and recovery copies</description>
+    <warning>Unsaved documents can no longer be recovered after a crash. Close LibreOffice first.</warning>
+    <action command="delete" search="glob" path="~/.config/libreoffice/*/user/backup/*"/>
+    <action command="delete" search="glob" path="~/.var/app/org.libreoffice.LibreOffice/config/libreoffice/*/user/backup/*"/>
+    <action command="delete" search="glob" path="~/snap/libreoffice/current/.config/libreoffice/*/user/backup/*"/>
+  </option>
+  <option id="crash">
+    <label>Crash Reports</label>
+    <description>Crash dumps</description>
+    <action command="delete" search="glob" path="~/.config/libreoffice/*/user/crash/*"/>
+    <action command="delete" search="glob" path="~/.var/app/org.libreoffice.LibreOffice/config/libreoffice/*/user/crash/*"/>
+  </option>
+</cleaner>

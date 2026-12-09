@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="qbittorrent">
+  <label>qBittorrent</label>
+  <description>Torrent client</description>
+  <running type="exe">qbittorrent</running>
+  <option id="logs">
+    <label>Logs</label>
+    <description>Program logs</description>
+    <action command="delete" search="walk.files" path="~/.local/share/qBittorrent/logs"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.qbittorrent.qBittorrent/data/qBittorrent/logs"/>
+  </option>
+</cleaner>

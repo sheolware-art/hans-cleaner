@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="wireshark">
+  <label>Wireshark</label>
+  <description>Network analyzer</description>
+  <running type="exe">wireshark</running>
+  <option id="recent">
+    <label>Recent Captures</label>
+    <description>Recently opened capture files and filters</description>
+    <action command="delete" search="file" path="~/.config/wireshark/recent_common"/>
+    <action command="delete" search="file" path="~/.var/app/org.wireshark.Wireshark/config/wireshark/recent_common"/>
+  </option>
+</cleaner>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="darktable">
+  <label>darktable</label>
+  <description>Photo editor</description>
+  <running type="exe">darktable</running>
+  <option id="thumbnails">
+    <label>Thumbnails</label>
+    <description>Thumbnail cache of your photo library</description>
+    <warning>The lighttable is slow until darktable has created the thumbnails again.</warning>
+    <action command="delete" search="walk.files" path="~/.cache/darktable"/>
+    <action command="delete" search="walk.files" path="~/.var/app/org.darktable.Darktable/cache/darktable"/>
+  </option>
+</cleaner>

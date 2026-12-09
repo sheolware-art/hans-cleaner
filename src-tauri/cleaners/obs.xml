@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="obs">
+  <label>OBS Studio</label>
+  <description>Recording and streaming</description>
+  <running type="exe">obs</running>
+  <option id="logs">
+    <label>Logs and Crash Reports</label>
+    <description>Session logs and crash dumps</description>
+    <action command="delete" search="walk.files" path="~/.config/obs-studio/logs"/>
+    <action command="delete" search="walk.files" path="~/.config/obs-studio/crashes"/>
+    <action command="delete" search="walk.files" path="~/.var/app/com.obsproject.Studio/config/obs-studio/logs"/>
+    <action command="delete" search="walk.files" path="~/.var/app/com.obsproject.Studio/config/obs-studio/crashes"/>
+  </option>
+</cleaner>

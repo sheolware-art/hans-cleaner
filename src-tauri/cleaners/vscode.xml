@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="vscode">
+  <label>Visual Studio Code</label>
+  <description>Code editor</description>
+  <running type="exe">code</running>
+  <option id="logs">
+    <label>Logs and Crash Reports</label>
+    <description>Session logs and crash dumps</description>
+    <action command="delete" search="walk.files" path="~/.config/Code/logs"/>
+    <action command="delete" search="walk.files" path="~/.config/Code/Crashpad"/>
+    <action command="delete" search="walk.files" path="~/.config/VSCodium/logs"/>
+    <action command="delete" search="walk.files" path="~/.var/app/com.visualstudio.code/config/Code/logs"/>
+  </option>
+  <option id="recent">
+    <label>Recent Folders</label>
+    <description>Recently opened folders and files</description>
+    <action command="json" search="file" path="~/.config/Code/User/globalStorage/storage.json" address="openedPathsList"/>
+    <action command="json" search="file" path="~/.config/VSCodium/User/globalStorage/storage.json" address="openedPathsList"/>
+    <action command="vscdb" search="file" path="~/.config/Code/User/globalStorage/state.vscdb" key="history.recentlyOpenedPathsList"/>
+    <action command="vscdb" search="file" path="~/.config/VSCodium/User/globalStorage/state.vscdb" key="history.recentlyOpenedPathsList"/>
+    <action command="vscdb" search="file" path="~/.var/app/com.visualstudio.code/config/Code/User/globalStorage/state.vscdb" key="history.recentlyOpenedPathsList"/>
+    <action command="vscdb" search="file" path="~/.var/app/com.vscodium.codium/config/VSCodium/User/globalStorage/state.vscdb" key="history.recentlyOpenedPathsList"/>
+  </option>
+</cleaner>

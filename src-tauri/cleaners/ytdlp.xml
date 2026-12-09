@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<cleaner id="ytdlp">
+  <label>yt-dlp</label>
+  <description>Video downloader</description>
+  <option id="cache">
+    <label>Cache</label>
+    <description>Downloaded player code and signatures</description>
+    <action command="delete" search="walk.files" path="~/.cache/yt-dlp"/>
+    <action command="delete" search="walk.files" path="~/.cache/youtube-dl"/>
+  </option>
+</cleaner>

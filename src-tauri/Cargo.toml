@@ -1,0 +1,38 @@
+[package]
+name = "hans-cleaner"
+version = "1.0.3"
+description = "Hans Cleaner - Linux System Cleaner"
+authors = ["Sheolware"]
+homepage = "https://www.sheolware.com"
+license = "GPL-3.0-or-later"
+edition = "2021"
+
+[lib]
+name = "hans_cleaner_lib"
+crate-type = ["staticlib", "cdylib", "rlib"]
+
+[build-dependencies]
+tauri-build = { version = "2", features = [] }
+
+[dependencies]
+tauri = { version = "2", features = [] }
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["preserve_order"] }
+walkdir = "2"
+dirs = "6"
+libc = "0.2"
+tauri-plugin-opener = "2.5.5"
+tauri-plugin-dialog = "2"
+tauri-plugin-single-instance = "2"
+glob = "0.3"
+rusqlite = { version = "0.32", features = ["bundled"] }
+roxmltree = "0.20"
+regex = { version = "1", default-features = false, features = ["std", "unicode-perl", "unicode-case"] }
+
+[profile.release]
+panic = "unwind"
+codegen-units = 1
+lto = true
+opt-level = "s"
+strip = true
+
