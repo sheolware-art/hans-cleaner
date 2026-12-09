@@ -28,22 +28,22 @@ message() {
 confirm() {
     [ "$gui" = 1 ] || return 0
     if command -v kdialog >/dev/null 2>&1; then
-        kdialog --title "$TITLE" --warningyesno "$1" --yes-label "Kaldır" --no-label "İptal"
+        kdialog --title "$TITLE" --warningyesno "$1" --yes-label "Uninstall" --no-label "Cancel"
     elif command -v zenity >/dev/null 2>&1; then
-        zenity --question --title "$TITLE" --text "$1" --ok-label "Kaldır" --cancel-label "İptal"
+        zenity --question --title "$TITLE" --text "$1" --ok-label "Uninstall" --cancel-label "Cancel"
     else
-        message error "Onay penceresi açılamadı. Terminalden kaldırın: $SELF"
+        message error "Could not open the confirmation window. Remove it from a terminal: $SELF"
         return 1
     fi
 }
 
-[ "$gui" = 0 ] || trap 'message error "Kaldırma sırasında bir hata oluştu."' ERR
+[ "$gui" = 0 ] || trap 'message error "Something went wrong while uninstalling."' ERR
 
 remove_install() {
     local app_dir=$1 bin_dir=$2 share_dir=$3 SUDO=$4
 
-    echo "==> Kaldırılıyor: $app_dir"
-    [ -z "$SUDO" ] || echo "    (sistem dizinlerinden silmek için sudo şifresi istenebilir)"
+    echo "==> Removing: $app_dir"
+    [ -z "$SUDO" ] || echo "    (the sudo password may be asked to remove system folders)"
     if [ -L "$bin_dir/$APP_NAME" ] && [ "$(readlink "$bin_dir/$APP_NAME")" = "$app_dir/$APP_NAME" ]; then
         $SUDO rm -f "$bin_dir/$APP_NAME"
     fi
@@ -87,13 +87,13 @@ user_installed() {
 }
 
 if ! system_installed && ! user_installed; then
-    message info "$TITLE kurulumu bulunamadı."
+    message info "No $TITLE install found."
     exit 0
 fi
 
-confirm "$TITLE bilgisayardan kaldırılsın mı?
+confirm "Remove $TITLE from this computer?
 
-Uygulama açıksa kapatılacak. Ayarlarınız silinmez." || exit 0
+The app is closed if it is open. Your settings are kept." || exit 0
 
 if [ "$(id -u)" -ne 0 ]; then
     pkill -x "$APP_NAME" 2>/dev/null || true
@@ -106,10 +106,10 @@ if system_installed; then
         status=0
         pkexec "$SELF" || status=$?
         if [ "$status" = 126 ] || [ "$status" = 127 ]; then
-            message error "Yönetici izni verilmedi; $TITLE kaldırılmadı."
+            message error "Administrator permission was not given; $TITLE was not removed."
             exit 1
         elif [ "$status" != 0 ]; then
-            message error "Kaldırma sırasında bir hata oluştu."
+            message error "Something went wrong while uninstalling."
             exit 1
         fi
     else
@@ -123,4 +123,4 @@ if [ "$(id -u)" -ne 0 ]; then
     remove_shortcut
 fi
 
-message info "$TITLE kaldırıldı."
+message info "$TITLE was removed."

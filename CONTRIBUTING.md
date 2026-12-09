@@ -3,7 +3,8 @@
 Thank you for your interest in Hans Cleaner. Bug reports, translations and code contributions are
 welcome.
 
-Hans Cleaner is developed and maintained by **Sheolware** (https://www.sheolware.com).
+Hans Cleaner is developed and maintained by **Sheolware** (https://www.sheolware.com,
+sheolmustafa@gmail.com).
 
 ## Before you start
 

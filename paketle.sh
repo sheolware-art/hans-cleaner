@@ -13,13 +13,13 @@ if [ "$build" = 1 ]; then
     [ -f "$HOME/.cargo/env" ] && ! command -v cargo >/dev/null 2>&1 && . "$HOME/.cargo/env"
     (
         cd "$HERE"
-        [ -d node_modules ] || npm ci
+        if [ ! -f node_modules/.package-lock.json ] || [ package-lock.json -nt node_modules/.package-lock.json ]; then npm ci; fi
         npm run build
     )
 fi
 
 BIN=$HERE/src-tauri/target/release/$APP_NAME
-[ -x "$BIN" ] || { echo "Derlenmiş uygulama yok: $BIN" >&2; exit 1; }
+[ -x "$BIN" ] || { echo "No built app: $BIN" >&2; exit 1; }
 
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
@@ -52,4 +52,4 @@ HEADER
 } > "$OUT"
 chmod 755 "$OUT"
 
-echo "Hazır: $OUT ($(du -h "$OUT" | cut -f1))"
+echo "Ready: $OUT ($(du -h "$OUT" | cut -f1))"

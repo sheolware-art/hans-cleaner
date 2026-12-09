@@ -577,6 +577,7 @@ pub fn set_repo_in(root: &Path, backup_root: &Path, id: &str, enabled: bool) -> 
         n += 1;
     }
     std::fs::copy(&path, &target).map_err(|e| super::error_code(&e).to_string())?;
+    super::prune_file_backups(backup_root, &name, super::KEEP_FILE_BACKUPS);
     let tmp = path.with_file_name(format!(".{}.hans-tmp", name));
     std::fs::write(&tmp, text).map_err(|e| super::error_code(&e).to_string())?;
     let _ = std::fs::set_permissions(&tmp, meta.permissions());

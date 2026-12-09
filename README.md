@@ -9,7 +9,8 @@ It has no telemetry, needs no network connection, and keeps no account.
 Hans Cleaner is free and open source software, developed by **Sheolware** and released under the
 [GNU General Public License v3.0 or later](LICENSE).
 
-- Website: https://www.sheolware.com
+- Website: https://www.sheolware.com/hans/
+- Email: sheolmustafa@gmail.com
 - Developer documentation: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Security reports: [SECURITY.md](SECURITY.md)
@@ -103,11 +104,14 @@ use SSD TRIM there.
 
 ### Languages
 
-The interface is available in 21 languages and follows the system language automatically:
-English, Türkçe, Deutsch, Français, Español, Português, Italiano, Nederlands, Polski, Čeština,
-Română, Magyar, Svenska, Ελληνικά, Русский, Українська, العربية, فارسی, हिन्दी, 中文, 日本語.
+The interface is available in 44 languages and follows the system language automatically:
+English, Türkçe, Deutsch, Français, Español, Català, Português, Italiano, Nederlands,
+Afrikaans, Polski, Čeština, Slovenčina, Slovenščina, Hrvatski, Română, Magyar, Svenska, Dansk,
+Norsk bokmål, Suomi, Lietuvių, Latviešu, Eesti, Ελληνικά, Русский, Українська, Български, Српски,
+العربية, فارسی, اردو, עברית, हिन्दी, বাংলা, 简体中文, 繁體中文, 日本語, 한국어, ไทย, Tiếng Việt,
+Bahasa Indonesia, Bahasa Melayu, Kiswahili.
 
-Arabic and Persian use a right-to-left layout. Settings → General → Language changes the language
+Arabic, Persian, Urdu and Hebrew use a right-to-left layout. Settings → General → Language changes the language
 without restarting.
 
 ---
@@ -153,8 +157,9 @@ kernels, journal) need root:
 2. Only system tasks run in that helper; the results are merged with your home folder results.
 3. **LOCK** on the same card stops the helper and drops root access again. Scan again afterwards.
 
-The polkit policy (`com.sheolware.hans.policy`) is installed by `install.sh` and remembers the
-password for a short time.
+The polkit policy (`com.sheolware.hans.policy`) is installed by `install.sh`. The password is
+asked every time you unlock, and only when the app is installed in a folder that only root can
+change.
 
 Starting the whole app with `sudo` works, but then the home folder that is cleaned is root's own.
 Start Hans normally and unlock instead.
@@ -174,9 +179,9 @@ Start Hans normally and unlock instead.
 ./install.sh --user      # install for this user only (~/.local, no sudo needed)
 ```
 
-With `--user` the polkit policy is not installed, because that needs root. Unlocking system
-cleaning still works, but the password is asked every time instead of being remembered for a
-short while.
+With `--user` only your own home folder is cleaned. Root access for system caches, logs and
+packages stays off in that install for security, because the app files are not owned by root.
+Run the script without `--user` for system cleaning.
 
 The installer adds a menu entry, a desktop shortcut and the polkit policy for the root helper.
 To remove Hans, right-click its icon and choose **Uninstall**, or run
@@ -231,7 +236,7 @@ Requirements:
 ## Project layout
 
 ```
-src/                         frontend: index.html, main.js, i18n.js (21 languages), styles.css, fonts
+src/                         frontend: index.html, main.js, i18n.js (44 languages), styles.css, fonts
 docs/ARCHITECTURE.md         design, rules and internals for contributors
 src-tauri/src/commands.rs    Tauri commands, routing between local work and the root helper
 src-tauri/src/core/
@@ -279,4 +284,4 @@ not look so close to the official app that users could mistake one for the other
 
 ---
 
-**Sheolware** · https://www.sheolware.com
+**Sheolware** · https://www.sheolware.com · sheolmustafa@gmail.com

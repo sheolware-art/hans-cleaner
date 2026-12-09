@@ -284,6 +284,35 @@ pub fn expand_excludes(raw: &[String], home: &Path) -> Vec<PathBuf> {
         .collect()
 }
 
+pub const KEEP_FILE_BACKUPS: usize = 20;
+
+fn backup_stamp(file: &str, base: &str) -> Option<(u128, u64)> {
+    let rest = file.strip_prefix(base)?.strip_prefix('.')?;
+    let (stamp, n) = match rest.split_once('-') {
+        Some((a, b)) => (a, b.parse().ok()?),
+        None => (rest, 0),
+    };
+    if stamp.is_empty() || !stamp.bytes().all(|b| b.is_ascii_digit()) {
+        return None;
+    }
+    Some((stamp.parse().ok()?, n))
+}
+
+pub fn prune_file_backups(dir: &Path, base: &str, keep: usize) {
+    let Ok(entries) = std::fs::read_dir(dir) else {
+        return;
+    };
+    let mut list: Vec<((u128, u64), PathBuf)> = entries
+        .flatten()
+        .filter(|e| e.file_type().map(|t| t.is_file()).unwrap_or(false))
+        .filter_map(|e| backup_stamp(&e.file_name().to_string_lossy(), base).map(|k| (k, e.path())))
+        .collect();
+    list.sort_by(|a, b| b.0.cmp(&a.0));
+    for (_, path) in list.into_iter().skip(keep) {
+        let _ = std::fs::remove_file(path);
+    }
+}
+
 pub fn human_size(bytes: u64) -> String {
     if bytes == 0 {
         return "0 B".to_string();

@@ -94,6 +94,7 @@ pub fn run() {
             commands::request_privileges,
             commands::drop_privileges,
             commands::scan_items,
+            commands::cache_sizes,
             commands::clean_items,
             commands::cancel_operation,
             commands::run_tool,

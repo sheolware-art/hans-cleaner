@@ -282,8 +282,29 @@ fn helper_program() -> Result<PathBuf, String> {
     std::env::current_exe().map_err(|e| format!("cannot locate the app binary: {}", e))
 }
 
+pub fn root_owned_chain(path: &Path) -> bool {
+    use std::os::unix::fs::MetadataExt;
+    let mut cur = Some(path);
+    while let Some(p) = cur {
+        match std::fs::symlink_metadata(p) {
+            Ok(m) if m.uid() == 0 && m.mode() & 0o022 == 0 => {}
+            _ => return false,
+        }
+        cur = p.parent();
+    }
+    true
+}
+
+pub fn safe_location() -> bool {
+    cfg!(debug_assertions)
+        || helper_program()
+            .and_then(|p| std::fs::canonicalize(p).map_err(|e| e.to_string()))
+            .map(|p| root_owned_chain(&p))
+            .unwrap_or(false)
+}
+
 pub fn can_elevate() -> bool {
-    super::command_exists("pkexec") && helper_program().is_ok()
+    super::command_exists("pkexec") && helper_program().is_ok() && safe_location()
 }
 
 pub fn start() -> Result<(), String> {
@@ -292,7 +313,10 @@ pub fn start() -> Result<(), String> {
         return Ok(());
     }
     let pkexec = super::which("pkexec").ok_or("pkexec-missing")?;
-    let program = helper_program()?;
+    if !safe_location() {
+        return Err("unsafe-location".to_string());
+    }
+    let program = std::fs::canonicalize(helper_program()?).map_err(|e| e.to_string())?;
     let mut child = std::process::Command::new(&pkexec)
         .arg(&program)
         .arg(HELPER_FLAG)
@@ -407,6 +431,17 @@ pub fn call_items_with_progress(req: &Request, on_progress: &dyn Fn(u64, Option<
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn only_root_owned_paths_are_trusted() {
+        assert!(super::root_owned_chain(std::path::Path::new("/usr/bin")));
+        assert!(!super::root_owned_chain(std::path::Path::new("/tmp")));
+        let home = std::env::temp_dir().join(format!("hans-owner-{}", std::process::id()));
+        std::fs::write(&home, b"x").unwrap();
+        let trusted = super::root_owned_chain(&home);
+        let _ = std::fs::remove_file(&home);
+        assert!(!trusted);
+    }
+
     #[test]
     fn progress_lines_are_told_apart_from_replies() {
         assert_eq!(super::progress_of("{\"progress\":42,\"path\":null}\n"), Some((42, None)));

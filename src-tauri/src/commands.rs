@@ -18,6 +18,7 @@ pub struct SystemInfo {
     pub elevated: bool,
     pub uid: u32,
     pub can_elevate: bool,
+    pub unsafe_location: bool,
     pub package_manager: Option<&'static str>,
     pub has_snap: bool,
     pub has_flatpak: bool,
@@ -103,6 +104,7 @@ pub fn get_system_info() -> SystemInfo {
         elevated: is_root() || helper::active(),
         uid: crate::core::uid(),
         can_elevate: helper::can_elevate(),
+        unsafe_location: !helper::safe_location(),
         package_manager: system::package_manager(),
         has_snap: system::has_snap(),
         has_flatpak: system::has_flatpak(),
@@ -291,6 +293,29 @@ fn begin(app: &AppHandle, run: Option<u64>) -> (std::sync::MutexGuard<'static, (
 pub fn cancel_operation() {
     crate::core::cancel_operation();
     helper::send_cancel();
+}
+
+const CACHE_WATCH: &[&str] = &[
+    "browser-cache", "user-cache", "electron-apps", "thumbnails", "chat-apps", "ide-cache", "steam-shader",
+    "npm", "pip", "cargo", "jvm-caches", "js-stores", "go-cargo-src", "conda-pkgs",
+];
+
+#[tauri::command]
+pub async fn cache_sizes(exclude: Option<Vec<String>>) -> Result<Vec<(String, u64)>, String> {
+    blocking(move || {
+        let Ok(_lock) = OPERATION.try_lock() else { return Ok(Vec::new()) };
+        crate::core::begin_operation();
+        let ids: Vec<String> = CACHE_WATCH.iter().map(|s| s.to_string()).collect();
+        let excludes = expand_excludes(&exclude.unwrap_or_default(), &home());
+        let results = scanner::scan(&ids, Scope::Home, excludes, &[])?;
+        Ok(results
+            .into_iter()
+            .flatten()
+            .filter(|r| r.error.is_none() && r.bytes > 0)
+            .map(|r| (r.id, r.bytes))
+            .collect())
+    })
+    .await
 }
 
 #[tauri::command]

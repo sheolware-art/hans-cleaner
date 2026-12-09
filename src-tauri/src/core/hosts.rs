@@ -98,6 +98,7 @@ fn write_with_backup(path: &Path, backup_dir: &Path, text: &str) -> Result<(), S
         n += 1;
     }
     std::fs::copy(path, &target).map_err(|e| super::error_code(&e).to_string())?;
+    super::prune_file_backups(backup_dir, "hosts", super::KEEP_FILE_BACKUPS);
     let tmp = path.with_file_name(".hosts.hans-tmp");
     std::fs::write(&tmp, text).map_err(|e| super::error_code(&e).to_string())?;
     let _ = std::fs::set_permissions(&tmp, meta.permissions());
@@ -200,6 +201,27 @@ mod tests {
         assert!(!list[3].locked && list[3].enabled && list[3].comment == "block");
         assert_eq!(list[3].names, vec!["ads.example.com", "tracker.example.com"]);
         assert!(!list[4].enabled && list[4].ip == "10.0.0.5");
+    }
+
+    #[test]
+    fn old_hosts_backups_are_pruned() {
+        let dir = std::env::temp_dir().join(format!("hans-hosts-prune-{}", std::process::id()));
+        let backups = dir.join("backups");
+        std::fs::create_dir_all(&backups).unwrap();
+        let hosts = dir.join("hosts");
+        std::fs::write(&hosts, "127.0.0.1\tlocalhost\n").unwrap();
+        std::fs::write(backups.join("hosts.txt"), "keep").unwrap();
+        std::fs::write(backups.join("hostsx.1"), "keep").unwrap();
+        std::fs::write(backups.join("hosts.1"), "old").unwrap();
+        for i in 0..30 {
+            add_in(&hosts, &backups, "0.0.0.0", &format!("ad{}.example.com", i), "").unwrap();
+        }
+        let names: Vec<String> = std::fs::read_dir(&backups).unwrap().flatten().map(|e| e.file_name().to_string_lossy().to_string()).collect();
+        let kept = names.iter().filter(|n| super::super::backup_stamp(n, "hosts").is_some()).count();
+        let _ = std::fs::remove_dir_all(&dir);
+        assert_eq!(kept, super::super::KEEP_FILE_BACKUPS);
+        assert!(names.contains(&"hosts.txt".to_string()) && names.contains(&"hostsx.1".to_string()));
+        assert!(!names.contains(&"hosts.1".to_string()));
     }
 
     #[test]

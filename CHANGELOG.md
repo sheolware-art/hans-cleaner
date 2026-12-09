@@ -5,6 +5,32 @@ All notable changes to Hans Cleaner are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - 2026-12-10
+
+### Added
+
+- 23 more interface languages, 44 in total, including Traditional Chinese for `zh_TW` and
+  `zh_HK`. Urdu and Hebrew use a right-to-left layout.
+- System panel: one thin coloured line per CPU core, numbered grid lines and a CPU value
+  coloured by load.
+- Main button: a heartbeat line while scanning and a rotating ring while cleaning.
+- New startup sound.
+- The installer asks for the password first, shows desktop notifications and checks the
+  permissions of the install folder.
+
+### Changed
+
+- Much faster scanning: a full scan drops from about 5.5 s to 0.8 s with the same results.
+- pacman `core` and `extra` can no longer be disabled.
+- Tauri 2.12 and rusqlite 0.43.
+- Installer and uninstaller messages are in English.
+
+### Security
+
+- The administrator password is asked every time root access is unlocked.
+- Root access is only offered when the app is installed in a folder that only root can change;
+  a `--user` install cleans the home folder only.
+
 ## [1.0.3] - 2026-10-03
 
 First public release.
@@ -71,4 +97,5 @@ First public release.
   a right-to-left layout.
 - Sound effects.
 
+[1.1.0]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.0
 [1.0.3]: https://www.sheolware.com

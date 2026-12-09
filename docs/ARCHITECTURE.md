@@ -262,7 +262,7 @@ When the screen work area is smaller, `lib.rs` lowers the webview zoom, down to 
 
 ## Translations
 
-`src/i18n.js` holds 21 languages. Keys are the English source strings.
+`src/i18n.js` holds 44 languages. Keys are the English source strings.
 
 - `t(key, vars)` replaces `{placeholders}`. Plural forms are objects keyed by
   `Intl.PluralRules` category and are selected with `vars.count`.

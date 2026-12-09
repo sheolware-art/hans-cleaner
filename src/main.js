@@ -1,3 +1,11 @@
+const DESIGN_WIDTH = 992;
+const DESIGN_HEIGHT = 612;
+function fitViewport() {
+    const z = Math.min(window.innerWidth / DESIGN_WIDTH, window.innerHeight / DESIGN_HEIGHT);
+    document.documentElement.style.zoom = z > 0 && z < 0.995 ? String(Math.max(0.5, z)) : '';
+}
+fitViewport();
+window.addEventListener('resize', fitViewport);
 const CATEGORIES = [
     {
         id: 'system-temp', title: 'System Cache & Temporary Files', shortTitle: 'System Cache',
@@ -251,7 +259,7 @@ function categoryTotal(cat) { return cat.items.reduce((s, i) => s + (i.error || 
 function categoryFiles(cat) { return cat.items.reduce((s, i) => s + (i.error || !isTarget(i) ? 0 : (i.files || 0)), 0); }
 function hasJunk(item) { return !item.error && (item.sizeBytes > 0 || item.files > 0); }
 function areasLabel(n) { return t('{n} areas', { n: fmt(n), count: n }); }
-function secondsLabel(sec) { return t('{n}s', { n: Number(sec).toLocaleString(localeTag(), { minimumFractionDigits: 1, maximumFractionDigits: 1 }) }); }
+function secondsLabel(sec) { return t('{n}s', { n: numberFormat(1).format(Number(sec)) }); }
 function itemsLabel(n) { return t('{n} items', { n: fmt(n), count: n }); }
 function itemSizeLabel(item) {
     if (item.sizeBytes > 0) return humanSize(item.sizeBytes);
@@ -264,7 +272,7 @@ function humanSize(bytes) {
     let i = 0, v = bytes;
     while (v >= 1024 && i < units.length - 1) { v /= 1024; i++; }
     const digits = v >= 10 ? 0 : 1;
-    return v.toLocaleString(localeTag(), { minimumFractionDigits: digits, maximumFractionDigits: digits }) + ' ' + units[i];
+    return numberFormat(digits).format(v) + ' ' + units[i];
 }
 function escapeHtml(value) {
     return String(value == null ? '' : value).replace(/[&<>"']/g, function(c) {
@@ -274,7 +282,18 @@ function escapeHtml(value) {
 function errorMessage(e) {
     return (e && e.message) ? e.message : String(e);
 }
-const fmt = n => Number(n).toLocaleString(localeTag());
+const NUMBER_FORMATS = new Map();
+function numberFormat(digits) {
+    const key = localeTag() + '|' + (digits === undefined ? '' : digits);
+    let nf = NUMBER_FORMATS.get(key);
+    if (!nf) {
+        const opts = digits === undefined ? undefined : { minimumFractionDigits: digits, maximumFractionDigits: digits };
+        try { nf = new Intl.NumberFormat(localeTag(), opts); } catch (e) { nf = new Intl.NumberFormat('en', opts); }
+        NUMBER_FORMATS.set(key, nf);
+    }
+    return nf;
+}
+const fmt = n => numberFormat().format(Number(n));
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
 let audioCtx = null;
@@ -381,49 +400,47 @@ const SFX = {
         sfx(function() {
             const ctx = audioCtx;
             const t0 = ctx.currentTime + 0.05;
-            const peak = 1.35;
-            const end = 3.4;
-            const bus = ctx.createGain();
-            bus.gain.setValueAtTime(0.0001, t0);
-            bus.gain.linearRampToValueAtTime(0.12, t0 + 0.35);
-            bus.gain.linearRampToValueAtTime(0.55, t0 + peak);
-            bus.gain.setValueAtTime(0.55, t0 + peak + 0.5);
-            bus.gain.linearRampToValueAtTime(0.25, t0 + 2.4);
-            bus.gain.exponentialRampToValueAtTime(0.0001, t0 + end);
-            const lp = ctx.createBiquadFilter();
-            lp.type = 'lowpass';
-            lp.Q.value = 6;
-            lp.frequency.setValueAtTime(90, t0);
-            lp.frequency.exponentialRampToValueAtTime(1400, t0 + peak);
-            lp.frequency.setValueAtTime(1400, t0 + peak + 0.3);
-            lp.frequency.exponentialRampToValueAtTime(220, t0 + end);
-            lp.connect(bus);
-            bus.connect(masterGain);
-            [[55, 0, 'sawtooth', 0.16], [55, 9, 'sawtooth', 0.16], [110, -7, 'sawtooth', 0.1], [82.41, 4, 'square', 0.05], [27.5, 0, 'sine', 0.35]].forEach(function(v) {
-                const osc = ctx.createOscillator();
-                const g = ctx.createGain();
-                osc.type = v[2];
-                osc.frequency.setValueAtTime(v[0] * 0.92, t0);
-                osc.frequency.exponentialRampToValueAtTime(v[0], t0 + peak);
-                osc.detune.value = v[1];
-                g.gain.value = v[3];
-                osc.connect(g);
-                g.connect(lp);
-                osc.start(t0);
-                osc.stop(t0 + end + 0.1);
+            const hit = 0.42;
+            const bell = function(freq, at, dur, pan, vol) {
+                const start = t0 + at;
+                const car = ctx.createOscillator();
+                const mod = ctx.createOscillator();
+                const depth = ctx.createGain();
+                const amp = ctx.createGain();
+                car.type = 'sine';
+                mod.type = 'sine';
+                car.frequency.value = freq;
+                mod.frequency.value = freq * 3.53;
+                depth.gain.setValueAtTime(freq * 2.2, start);
+                depth.gain.exponentialRampToValueAtTime(freq * 0.04, start + dur * 0.6);
+                amp.gain.setValueAtTime(0.0001, start);
+                amp.gain.exponentialRampToValueAtTime(vol, start + 0.008);
+                amp.gain.exponentialRampToValueAtTime(vol * 0.35, start + 0.25);
+                amp.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+                mod.connect(depth);
+                depth.connect(car.frequency);
+                car.connect(amp);
+                let out = amp;
+                if (ctx.createStereoPanner) {
+                    const p = ctx.createStereoPanner();
+                    p.pan.value = pan;
+                    amp.connect(p);
+                    out = p;
+                }
+                out.connect(masterGain);
+                car.start(start);
+                mod.start(start);
+                car.stop(start + dur + 0.05);
+                mod.stop(start + dur + 0.05);
+            };
+            whoosh(0, hit + 0.12, 260, 5200, 0.1);
+            tone(92, hit, 0.55, { type: 'sine', to: 46, glide: 0.4, vol: 0.5, attack: 0.004 });
+            [[293.66, -0.35], [440, 0.3], [659.25, -0.15], [830.61, 0.4], [1108.73, -0.05]].forEach(function(n, i) {
+                bell(n[0], hit + i * 0.055, 1.9 - i * 0.15, n[1], 0.13 - i * 0.016);
             });
-            const lfo = ctx.createOscillator();
-            const lfoGain = ctx.createGain();
-            lfo.frequency.value = 5.5;
-            lfoGain.gain.value = 60;
-            lfo.connect(lfoGain);
-            lfoGain.connect(lp.frequency);
-            lfo.start(t0);
-            lfo.stop(t0 + end);
-            whoosh(0, peak + 0.1, 120, 1800, 0.07);
-            tone(65, peak, 1.6, { type: 'sine', to: 32, glide: 1.2, vol: 0.5, attack: 0.01 });
-            tone(130, peak, 0.5, { type: 'triangle', to: 60, glide: 0.4, vol: 0.18, attack: 0.005 });
-            whoosh(peak, 1.4, 900, 90, 0.08);
+            tone(1661.2, hit + 0.3, 1.3, { type: 'sine', vol: 0.028, attack: 0.25 });
+            tone(1664.9, hit + 0.3, 1.3, { type: 'sine', vol: 0.028, attack: 0.25 });
+            whoosh(hit + 0.05, 0.9, 6000, 2400, 0.03);
         });
     },
     scanStart: function() {
@@ -907,10 +924,12 @@ function makeDefaultSettings() {
         alertCpu: 90,
         alertMem: 90,
         alertDisk: 90,
+        cacheWarn: true,
+        cacheWarnGB: 5,
         updateCheck: true,
         keepCookies: [],
         lastUpdateCheck: 0,
-        language: 'en',
+        language: 'auto',
         exclude: []
     };
 }
@@ -995,7 +1014,7 @@ function applyStaticI18n() {
     document.querySelectorAll('[data-i18n-tip-right]').forEach(function(el) { el.setAttribute('data-tip-right', t(el.dataset.i18nTipRight)); });
 }
 function applyLanguage() {
-    setLanguage(resolveLanguage(settings.language || 'en', sysInfo && sysInfo.locale));
+    setLanguage(resolveLanguage(settings.language || 'auto', sysInfo && sysInfo.locale));
     applyStaticI18n();
     statusEl.textContent = t(statusKey);
     hintEl.textContent = t(hintKey, hintVars);
@@ -1014,8 +1033,8 @@ async function loadSystemInfo() {
         sysInfo = null;
         return;
     }
-    if (resolveLanguage(settings.language || 'en', sysInfo.locale) !== currentLang) {
-        setLanguage(resolveLanguage(settings.language || 'en', sysInfo.locale));
+    if (resolveLanguage(settings.language || 'auto', sysInfo.locale) !== currentLang) {
+        setLanguage(resolveLanguage(settings.language || 'auto', sysInfo.locale));
         applyStaticI18n();
         statusEl.textContent = t(statusKey);
         hintEl.textContent = t(hintKey, hintVars);
@@ -1140,6 +1159,7 @@ async function requestRoot() {
             'cancelled': ['Authentication cancelled', 'The password prompt was closed. Nothing changed.'],
             'not-authorized': ['Not authorized', 'Your account is not allowed to run administrative tasks.'],
             'no-agent': ['No password prompt available', 'No polkit authentication agent is running. Start Hans Cleaner with sudo, or log in to a full desktop session.'],
+            'unsafe-location': ['Elevation failed', 'Root access needs a system-wide install. Reinstall Hans Cleaner without --user to clean system areas.'],
             'pkexec-missing': ['pkexec not found', 'Install polkit (pkexec), or start Hans Cleaner with sudo to clean system areas.'],
             'bridge-missing': ['Backend not available', 'The Rust bridge is not loaded.']
         };
@@ -1219,7 +1239,7 @@ function loadSettings() {
         if (!Array.isArray(saved.knownItems)) saved.knownItems = [];
         if (!Array.isArray(saved.targets)) saved.targets = [];
         if (!Array.isArray(saved.exclude)) saved.exclude = [];
-        if (!saved.langChosen && (!saved.language || saved.language === 'auto')) saved.language = 'en';
+        if (!saved.langChosen) saved.language = 'auto';
         for (const k in saved) settings[k] = saved[k];
     }
     reconcileTargets();
@@ -1313,8 +1333,8 @@ function formatTime(date) {
     if (diff < 86400) return rel(Math.floor(diff / 3600), 'hour', 'h');
     return date.toLocaleDateString(localeTag());
 }
-function pushNotification(type, title, message) {
-    notifications.unshift({ id: Date.now() + Math.random(), type: type, title: t(title), message: t(message), time: new Date(), read: false });
+function pushNotification(type, title, message, action) {
+    notifications.unshift({ id: Date.now() + Math.random(), type: type, title: t(title), message: t(message), time: new Date(), read: false, action: action || null });
     if (notifications.length > 10) notifications = notifications.slice(0, 10);
     if (!app.classList.contains('notif-open')) unreadCount++;
     updateBellBadge();
@@ -1365,6 +1385,7 @@ function renderNotifications() {
         '<div class="notif-item-body">' +
         '<div class="notif-item-title">' + escapeHtml(n.title) + '</div>' +
         '<div class="notif-item-msg">' + escapeHtml(n.message) + '</div>' +
+        (n.action ? '<button type="button" class="mini-btn accent" style="margin-top:6px;align-self:flex-start" data-notif-action="' + escapeHtml(n.action) + '">' + escapeHtml(t('Scan now')) + '</button>' : '') +
         '<div class="notif-item-time">' + formatTime(n.time) + '</div>' +
         '</div></div>';
     }).join('');
@@ -1807,7 +1828,7 @@ function resetSettings() {
     const keepTheme = settings.theme;
     settings = makeDefaultSettings();
     settings.sound = keepSound;
-    settings.language = keepLanguage || 'en';
+    settings.language = keepLanguage || 'auto';
     settings.theme = keepTheme;
     persistSettings();
     renderSettings();
@@ -1918,7 +1939,7 @@ function renderSettings() {
 
     const basicHtml = '<div class="section-header"><h2>' + t('Basic') + '</h2></div>' + basicCats.map(renderCategoryGroup).join('');
     const advancedHtml = advCats.length > 0 ? '<div class="section-header"><h2>' + t('Advanced') + '</h2></div>' + advCats.map(renderCategoryGroup).join('') : '';
-    const langPref = settings.language || 'en';
+    const langPref = settings.language || 'auto';
     const sysLang = detectSystemLanguage(sysInfo && sysInfo.locale);
     const langValue = langPref === 'auto' ? t('Auto') + ' · ' + languageName(sysLang) : languageName(langPref);
     const langHtml = '<section class="setting-group" data-cat="language">' +
@@ -2068,6 +2089,12 @@ function renderSettings() {
     '<span class="opt-text"><strong>' + t('Resource alerts') + '</strong><small>' + escapeHtml(t('Warn me when usage stays above these limits while Hans is open')) + '</small></span>' +
     '</label>' +
     '<div class="set-row alert-row' + (settings.alerts !== false ? '' : ' off') + '" id="alertRow"><span>' + escapeHtml(t('Processor')) + '</span>' + pct('optAlertCpu', settings.alertCpu) + '<span>' + escapeHtml(t('Memory')) + '</span>' + pct('optAlertMem', settings.alertMem) + '<span>' + escapeHtml(t('Disk')) + '</span>' + pct('optAlertDisk', settings.alertDisk) + '</div>' +
+    '<label class="option-row checkbox">' +
+    '<input type="checkbox" id="optCacheWarn"' + (settings.cacheWarn !== false ? ' checked' : '') + '>' +
+    '<span class="indicator"></span>' +
+    '<span class="opt-text"><strong>' + t('Cache warnings') + '</strong><small>' + escapeHtml(t('Tell me when a cache grows past this size')) + '</small></span>' +
+    '</label>' +
+    '<div class="set-row alert-row' + (settings.cacheWarn !== false ? '' : ' off') + '" id="cacheWarnRow"><span>' + escapeHtml(t('Warn above')) + '</span><input type="number" class="pct-input" id="optCacheWarnGB" data-unit="GiB" min="1" max="100" step="1" value="' + (Number(settings.cacheWarnGB) || 5) + '"></div>' +
     '</div>' +
     '</section>' +
     '<div class="section-header"><h2>' + t('Updates') + '</h2></div>' +
@@ -2283,7 +2310,7 @@ function renderTools() {
     '<strong>' + t('Limited Permissions') + '</strong>' +
     '<small>' + (canElevate
         ? t('System caches, logs and packages need an administrator password. Tap to unlock.')
-        : t('pkexec is not installed. Start Hans Cleaner with sudo to clean system areas.')) + '</small>' +
+        : t(sysInfo && sysInfo.unsafe_location ? 'Root access needs a system-wide install. Reinstall Hans Cleaner without --user to clean system areas.' : 'pkexec is not installed. Start Hans Cleaner with sudo to clean system areas.')) + '</small>' +
     '</span>' +
     '<span class="tool-tag">' + t(canElevate ? 'UNLOCK' : 'N/A') + '</span>' +
     '</button>';
@@ -2952,8 +2979,8 @@ function restartAnim(el, cls) {
 function easeOut(x) { return 1 - Math.pow(1 - x, 3); }
 function countUp(el, text, ms) {
     const s = String(text);
-    const dec = (1.5).toLocaleString(localeTag()).charAt(1);
-    const grp = (1000).toLocaleString(localeTag()).replace(/\d/g, '').charAt(0) || '';
+    const dec = numberFormat().format(1.5).charAt(1);
+    const grp = numberFormat().format(1000).replace(/\d/g, '').charAt(0) || '';
     const m = s.match(/^([\d.,\s\u00a0\u202f']+)(.*)$/);
     if (!m || reduceMotion) { el.textContent = s; return; }
     let raw = m[1].trim();
@@ -2962,7 +2989,7 @@ function countUp(el, text, ms) {
     const value = parseFloat(parts[0].replace(/[^\d]/g, '') + (parts[1] ? '.' + parts[1].replace(/[^\d]/g, '') : ''));
     if (!isFinite(value)) { el.textContent = s; return; }
     const decimals = parts[1] ? parts[1].replace(/[^\d]/g, '').length : 0;
-    const nf = new Intl.NumberFormat(localeTag(), { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    const nf = numberFormat(decimals);
     const rest = m[2];
     const lead = m[1].match(/\s$/) ? ' ' : '';
     const start = performance.now();
@@ -3702,7 +3729,7 @@ if (hasBridge()) {
 resultActionBtn.addEventListener('click', trashSelectedResults);
 loadSettings();
 applyTheme();
-setLanguage(resolveLanguage(settings.language || 'en', null));
+setLanguage(resolveLanguage(settings.language || 'auto', null));
 applyStaticI18n();
 heroReady = true;
 SFX.open();
@@ -4768,6 +4795,19 @@ async function bindGeneralSettings() {
             if (persistSettings()) showSaveIndicator();
         });
     });
+    const cw = settingsBody.querySelector('#optCacheWarn');
+    cw.addEventListener('change', function() {
+        settings.cacheWarn = cw.checked;
+        settingsBody.querySelector('#cacheWarnRow').classList.toggle('off', !cw.checked);
+        if (persistSettings()) showSaveIndicator();
+    });
+    const cwg = settingsBody.querySelector('#optCacheWarnGB');
+    cwg.addEventListener('change', function() {
+        const v = Math.max(1, Math.min(100, Math.round(Number(cwg.value) || 5)));
+        cwg.value = v;
+        settings.cacheWarnGB = v;
+        if (persistSettings()) showSaveIndicator();
+    });
     const upd = settingsBody.querySelector('#optUpdateCheck');
     upd.addEventListener('change', function() { settings.updateCheck = upd.checked; if (persistSettings()) showSaveIndicator(); });
     settingsBody.querySelector('#updateNow').addEventListener('click', function() { checkForUpdate(true); });
@@ -4828,6 +4868,42 @@ setInterval(async function() {
     try { checkAlerts(await window.__TAURI__.core.invoke('sys_resources')); } catch (e) {}
 }, 5000);
 setInterval(checkDiskAlert, 60000);
+const CACHE_WARN_KEY = 'hans.cacheWarned';
+async function checkCacheSizes() {
+    if (settings.cacheWarn === false || !hasBridge() || isBusy()) return;
+    const limit = Math.max(1, Number(settings.cacheWarnGB) || 5) * 1073741824;
+    let sizes;
+    try { sizes = await window.__TAURI__.core.invoke('cache_sizes', { exclude: settings.exclude || [] }); } catch (e) { return; }
+    let warned = {};
+    try { warned = JSON.parse(localStorage.getItem(CACHE_WARN_KEY) || '{}') || {}; } catch (e) {}
+    const now = Date.now();
+    const known = getKnownItems();
+    const over = (sizes || []).filter(function(p) {
+        const prev = warned[p[0]];
+        return p[1] >= limit && (!prev || now - prev > 24 * 3600 * 1000);
+    }).sort(function(a, b) { return b[1] - a[1]; });
+    if (over.length === 0) return;
+    over.forEach(function(p) { warned[p[0]] = now; });
+    try { localStorage.setItem(CACHE_WARN_KEY, JSON.stringify(warned)); } catch (e) {}
+    const name = function(id) { const it = known.find(function(i) { return i.id === id; }); return it ? t(it.title) : id; };
+    const limitText = humanSize(limit);
+    const msg = over.length === 1
+        ? t('{name} is {size}. Scan and clean it to free the space.', { name: name(over[0][0]), size: humanSize(over[0][1]) })
+        : t('These caches are over {size}: {list}. Scan and clean them to free the space.', { size: limitText, list: over.map(function(p) { return name(p[0]) + ' (' + humanSize(p[1]) + ')'; }).join(', ') });
+    pushNotification('warn', 'Cache is getting large', msg, 'scan');
+    showToast('Cache is getting large', 'warn', msg);
+    SFX.notify();
+}
+setTimeout(checkCacheSizes, 90000);
+setInterval(checkCacheSizes, 3 * 3600 * 1000);
+notifList.addEventListener('click', function(e) {
+    const b = e.target.closest('[data-notif-action]');
+    if (!b) return;
+    if (b.dataset.notifAction === 'scan') {
+        leavePanels();
+        if (!isBusy()) startScan();
+    }
+});
 setTimeout(checkDiskAlert, 8000);
 setTimeout(function() {
     const pageMap = { system: 'system', processes: 'processes', startup: 'startup', packages: 'packages' };
@@ -4945,7 +5021,7 @@ function themeNumber(input) {
     input.insertAdjacentElement('beforebegin', wrap);
     wrap.innerHTML = '<button type="button" class="tstep-btn" data-d="-1">−</button>';
     wrap.appendChild(input);
-    wrap.insertAdjacentHTML('beforeend', '<span class="tstep-unit">%</span><button type="button" class="tstep-btn" data-d="1">+</button>');
+    wrap.insertAdjacentHTML('beforeend', '<span class="tstep-unit">' + escapeHtml(input.dataset.unit || '%') + '</span><button type="button" class="tstep-btn" data-d="1">+</button>');
     wrap.addEventListener('click', function(e) {
         const b = e.target.closest('.tstep-btn');
         if (!b) return;

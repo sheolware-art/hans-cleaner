@@ -46,4 +46,5 @@ If you publish a modified version, please:
 
 This protects users from modified builds that look like the official one.
 
-For permission requests, contact Sheolware through https://www.sheolware.com.
+For permission requests, contact Sheolware at sheolmustafa@gmail.com or through
+https://www.sheolware.com.
