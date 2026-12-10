@@ -1,10 +1,13 @@
 # Hans Cleaner
 
-A safe disk cleaner for Linux. Hans Cleaner finds caches, temporary files, old logs, leftover
-packages and other junk, shows you exactly what it found, and removes only what you approve.
+A safe disk cleaner and system manager for Linux. Hans Cleaner finds caches, temporary files, old
+logs, leftover packages and other junk, shows you exactly what it found, and removes only what you
+approve. It also shows how your system is doing and lets you manage processes, startup apps,
+services, packages, repositories and the hosts file.
 
 Built with Tauri 2: a Rust backend does all file work, and a plain HTML/CSS/JS frontend shows it.
-It has no telemetry, needs no network connection, and keeps no account.
+It has no telemetry and keeps no account. It works offline; the only network request is the update
+check, which can be turned off in Settings.
 
 Hans Cleaner is free and open source software, developed by **Sheolware** and released under the
 [GNU General Public License v3.0 or later](LICENSE).
@@ -97,10 +100,59 @@ when you want them cleaned.
 | Shred Folder | overwrites and deletes every file in a folder, then removes the folder; links are removed but never followed, files with other hard links are skipped, and system folders or your whole home folder are refused |
 | Wipe Free Space | fills the free space of the drive that holds the folder you pick with random data and releases it again, so files deleted earlier cannot be recovered; runs as your own user so the space reserved for root stays free |
 | Restore from Backup | puts the latest backup back; existing files are never overwritten |
+| File Search | finds files by name, extension, type, size and date, with regex, case, empty, permission and owner filters; can search as root after you unlock |
+| Leftover App Folders | lists folders in `~/.config`, `~/.local/share` and `~/.local/state` that belong to no installed program and were unused for 60 days; selected folders go to the Trash. Leftovers in system folders are listed too and need root; they are backed up before removal |
 
 Shred Folder and Wipe Free Space show their progress and stop when you click them again. On SSDs
 and copy-on-write file systems (Btrfs, ZFS) overwriting cannot reach every old copy of the data;
 use SSD TRIM there.
+
+### System
+
+The System, Processes, Startup and Packages pages turn Hans into a small system manager.
+
+| Page | What it shows and does |
+|------|------------------------|
+| System → Overview | distribution, kernel, desktop, CPU, graphics, memory, swap, package count, shell and uptime; live graphs for every CPU core, memory, swap, network, disk activity and load average; drives with used and free space |
+| System → Hosts | lists `/etc/hosts`; add an entry (for example to block a site), switch entries on and off or remove them. `localhost` and the computer's own name are locked. Every change keeps a copy in `/var/backups/hans-hosts` (newest 20) |
+| Processes | your processes or all of them, with CPU, memory and user, sorted by any column, refreshed every 1, 2 or 5 seconds or paused. End asks first and sends SIGTERM; Force sends SIGKILL. Other users' processes need root; the init system, the display and sound servers, the session and Hans itself are protected |
+| Startup → Startup Apps | the apps that start when you log in (`~/.config/autostart` and `/etc/xdg/autostart`); add your own command, switch any entry off for your user, or remove your own entries. System entries are switched off with a user override and never deleted |
+| Startup → Services | systemd system and user services, filtered by running and boot state; start, stop, restart, enable or disable. System services need root; core services (systemd, D-Bus, polkit, the display manager, PipeWire, storage) cannot be stopped or disabled |
+| Packages → Installed | packages from Pacman, APT, DNF or Zypper with size and description, plus Flatpak and Snap apps; filter by what you installed yourself. Remove shows every package that would go with it before you confirm. Base system packages, the package manager, the bootloader, the desktop session and Hans are protected |
+| Packages → Repositories | APT, Pacman, DNF and Zypper repositories; switch them on and off. Every change keeps a copy in `/var/backups/hans-repos` (newest 20) |
+
+### Settings and alerts
+
+- **Cookies to keep.** Tick sites in Settings → Security; their cookies survive when browser cookies
+  are cleaned, so you stay signed in. Their other site data is still cleaned.
+- **Excluded Paths.** Folders that are never scanned or deleted.
+- **Resource alerts.** A notification when CPU, memory or disk use stays above the limits you set
+  while Hans is open.
+- **Cache warnings.** A notification when a cache grows past the size you set.
+- **Startup.** Start Hans when you log in, pick the start page and the disk shown under the button.
+- **Look and sound.** Eight accent colours and optional sound effects.
+- **Notifications.** Scan and clean results and safety notes are kept in the Notifications panel.
+- **Updates.** Hans can check `https://sheolware.com/hans/latest.json` for a new version. It only
+  tells you; nothing is downloaded or installed by itself.
+
+### Command line
+
+Everything that cleans can also run from a terminal or a script:
+
+```
+hans-cleaner --cli list [--json]
+hans-cleaner --cli preview ID... [--json]
+hans-cleaner --cli clean ID... [--backup] [--overwrite] [--yes] [--json]
+hans-cleaner --cli shred FILE... [--yes]
+hans-cleaner --cli wipe-free-space FOLDER [--yes]
+hans-cleaner --cli sysinfo
+```
+
+`list` shows the item ids. `all-safe` instead of ids cleans every item that is selected by default
+in the app. `--preset` uses the items, excluded paths and kept cookies chosen in the app,
+`--except ID,ID` leaves items out, and `--debug-log FILE` writes a detailed log. Run it as your
+own user for the home folder items and with `sudo` for the system items. The exit code is 0 when
+everything went well.
 
 ### Languages
 
