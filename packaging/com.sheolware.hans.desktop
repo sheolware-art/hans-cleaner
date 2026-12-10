@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Hans Cleaner
+GenericName=System Cleaner
+GenericName[tr]=Sistem Temizleyici
+Comment=Free up disk space on Linux safely
+Comment[tr]=Linux'ta disk alanını güvenle boşaltın
+Exec=hans-cleaner
+Icon=com.sheolware.hans
+Terminal=false
+Categories=System;Filesystem;
+Keywords=clean;cleaner;cache;junk;disk;space;trash;logs;
+StartupWMClass=hans-cleaner
+StartupNotify=true

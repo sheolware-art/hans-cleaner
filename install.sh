@@ -23,6 +23,10 @@ while [ $# -gt 0 ]; do
     esac
     shift
 done
+if [ -z "$from" ] && [ ! -f "$HERE/package.json" ] && [ -x "$HERE/$APP_NAME" ]; then
+    from=$HERE
+    build=0
+fi
 
 gui=0
 if [ -n "$from" ] && [ "$system_part" = 0 ] && [ ! -t 0 ] && { [ -n "${DISPLAY:-}" ] || [ -n "${WAYLAND_DISPLAY:-}" ]; }; then

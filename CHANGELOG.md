@@ -7,6 +7,11 @@ uses [Semantic Versioning](https://semver.org/).
 
 ## [1.1.1] - 2026-12-10
 
+### Added
+
+- Packages for every release: `.deb` (Debian, Ubuntu, Mint), `.rpm` (Fedora, openSUSE), an Arch
+  Linux package and a `.tar.gz`, for x86_64 and ARM64. The installer script stays available.
+
 ### Fixed
 
 - Right-to-left languages (Arabic, Persian, Urdu, Hebrew): Settings, Tools, System, Theme and

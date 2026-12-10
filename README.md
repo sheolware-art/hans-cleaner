@@ -168,6 +168,23 @@ Start Hans normally and unlock instead.
 
 ## Install
 
+### Packages
+
+Every release on the [Releases](https://github.com/sheolware-art/hans-cleaner/releases/latest)
+page has packages for x86_64 and ARM64 (aarch64). Your package manager installs WebKitGTK and the
+other libraries by itself, and removes Hans cleanly later.
+
+| Distribution | File | Install |
+|--------------|------|---------|
+| Debian, Ubuntu, Mint, Pop!_OS | `hans-cleaner_VERSION_amd64.deb` (`_arm64.deb`) | `sudo apt install ./hans-cleaner_*.deb` |
+| Fedora, RHEL, openSUSE | `hans-cleaner-VERSION-1.x86_64.rpm` (`.aarch64.rpm`) | `sudo dnf install ./hans-cleaner-*.rpm` or `sudo zypper install ./hans-cleaner-*.rpm` |
+| Arch, CachyOS, Manjaro, EndeavourOS | `hans-cleaner-VERSION-1-x86_64.pkg.tar.zst` | `sudo pacman -U ./hans-cleaner-*.pkg.tar.zst` |
+| Any distribution | `hans-cleaner-VERSION-linux-x86_64.tar.gz` | extract, then `./install.sh` (or `./install.sh --user`) |
+
+Remove a package with your package manager, for example `sudo apt remove hans-cleaner`.
+Packages install to `/usr/bin/hans-cleaner`. If you used the installer script before, remove that
+copy first (right-click the icon, **Uninstall**) so only one Hans is in the menu.
+
 ### Ready-made installer
 
 Download `hans-cleaner-linux-x86_64-installer.sh` (or `-aarch64-` for ARM64) from the

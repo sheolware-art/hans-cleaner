@@ -28,10 +28,18 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.tag || github.ref }}
+          fetch-depth: 0
+      - name: Use the packaging files of this workflow
+        run: git checkout ${{ github.sha }} -- packaging paketler.sh install.sh
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-go@v5
+        with:
+          go-version: stable
+          cache: false
+      - run: go install github.com/goreleaser/nfpm/v2/cmd/nfpm@v2.41.3 && echo "$HOME/go/bin" >> "$GITHUB_PATH"
       - name: Build requirements
         run: |
           sudo apt-get update
@@ -48,11 +56,26 @@ jobs:
           cat run.log
           [ "${status:-0}" = 124 ]
       - name: Name the installer
-        run: cp dist/install.sh "hans-cleaner-linux-${{ matrix.arch }}-installer.sh"
+        run: |
+          mkdir -p upload
+          cp dist/install.sh "upload/hans-cleaner-linux-${{ matrix.arch }}-installer.sh"
+      - name: Build deb, rpm, Arch and tar.gz packages
+        run: bash paketler.sh src-tauri/target/release/hans-cleaner upload
+      - name: Install the deb package and start it
+        run: |
+          set -x
+          sudo apt-get install -y ./upload/hans-cleaner_*.deb
+          test -x /usr/bin/hans-cleaner
+          grep -q /usr/bin/hans-cleaner /usr/share/polkit-1/actions/com.sheolware.hans.policy
+          xvfb-run -a timeout 20 /usr/bin/hans-cleaner > deb.log 2>&1 || status=$?
+          cat deb.log
+          [ "${status:-0}" = 124 ]
+          sudo apt-get remove -y hans-cleaner
+          test ! -e /usr/bin/hans-cleaner
       - uses: actions/upload-artifact@v4
         with:
           name: hans-${{ matrix.arch }}
-          path: hans-cleaner-linux-${{ matrix.arch }}-installer.sh
+          path: upload/*
 
   release:
     needs: build
@@ -75,6 +98,7 @@ jobs:
           cat notes.md
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$TAG" files/* --clobber --repo "$GITHUB_REPOSITORY"
+            gh release edit "$TAG" --notes-file notes.md --repo "$GITHUB_REPOSITORY"
           else
             gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --title "Hans Cleaner ${TAG#v}" --notes-file notes.md
           fi

@@ -1,0 +1,56 @@
+name: hans-cleaner
+arch: ${PKG_ARCH}
+platform: linux
+version: ${PKG_VERSION}
+release: 1
+section: utils
+priority: optional
+maintainer: Sheolware <sheolmustafa@gmail.com>
+vendor: Sheolware
+homepage: https://github.com/sheolware-art/hans-cleaner
+license: GPL-3.0-or-later
+description: |
+  Linux system cleaner.
+  Frees disk space from caches, logs, trash, browser and developer junk,
+  with a preview before anything is deleted.
+contents:
+  - src: ${PKG_BIN}
+    dst: /usr/bin/hans-cleaner
+    file_info:
+      mode: 0755
+  - src: packaging/com.sheolware.hans.desktop
+    dst: /usr/share/applications/com.sheolware.hans.desktop
+  - src: src-tauri/polkit/com.sheolware.hans.policy
+    dst: /usr/share/polkit-1/actions/com.sheolware.hans.policy
+  - src: src-tauri/icons/32x32.png
+    dst: /usr/share/icons/hicolor/32x32/apps/com.sheolware.hans.png
+  - src: src-tauri/icons/64x64.png
+    dst: /usr/share/icons/hicolor/64x64/apps/com.sheolware.hans.png
+  - src: src-tauri/icons/128x128.png
+    dst: /usr/share/icons/hicolor/128x128/apps/com.sheolware.hans.png
+  - src: src-tauri/icons/256x256.png
+    dst: /usr/share/icons/hicolor/256x256/apps/com.sheolware.hans.png
+  - src: src-tauri/icons/icon.svg
+    dst: /usr/share/icons/hicolor/scalable/apps/com.sheolware.hans.svg
+  - src: LICENSE
+    dst: /usr/share/licenses/hans-cleaner/LICENSE
+overrides:
+  deb:
+    depends:
+      - libwebkit2gtk-4.1-0
+      - libgtk-3-0 | libgtk-3-0t64
+    recommends:
+      - curl
+      - pkexec | policykit-1
+  rpm:
+    depends:
+      - libwebkit2gtk-4.1.so.0()(64bit)
+    recommends:
+      - curl
+  archlinux:
+    depends:
+      - webkit2gtk-4.1
+      - gtk3
+    recommends:
+      - curl
+      - polkit
