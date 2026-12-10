@@ -8,7 +8,7 @@ on:
       tag:
         description: Release tag to attach the installers to
         required: true
-        default: v1.1.0
+        default: v1.1.1
 
 permissions:
   contents: write
@@ -58,6 +58,7 @@ jobs:
     needs: build
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: files
@@ -68,8 +69,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           TAG: ${{ inputs.tag || github.ref_name }}
         run: |
+          V="${TAG#v}"
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {on=1; next} on && /^## \[/ {exit} on {print}' CHANGELOG.md > notes.md
+          [ -s notes.md ] || echo "Hans Cleaner $V for Linux." > notes.md
+          cat notes.md
           if gh release view "$TAG" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1; then
             gh release upload "$TAG" files/* --clobber --repo "$GITHUB_REPOSITORY"
           else
-            gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --title "Hans Cleaner ${TAG#v}" --notes "Hans Cleaner ${TAG#v} for Linux."
+            gh release create "$TAG" files/* --repo "$GITHUB_REPOSITORY" --title "Hans Cleaner ${TAG#v}" --notes-file notes.md
           fi

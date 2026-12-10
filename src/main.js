@@ -893,7 +893,7 @@ function renderMainAction() {
     if (changed && heroReady) restartAnim(mainAction, 'swap');
 }
 
-const BUILD = 'B18';
+const BUILD = 'B19';
 const SETTINGS_KEY = 'hansCleaner.settings.v16';
 const LEGACY_SETTINGS_KEY = 'hansCleaner.settings.v15';
 const HISTORY_KEY = 'hansCleaner.history.v1';

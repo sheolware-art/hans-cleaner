@@ -5,6 +5,30 @@ All notable changes to Hans Cleaner are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.1] - 2026-12-10
+
+### Fixed
+
+- Right-to-left languages (Arabic, Persian, Urdu, Hebrew): Settings, Tools, System, Theme and
+  Notifications no longer slide under the sidebar.
+- Duplicate files: the original is kept and the copies are offered for removal. Before, the
+  alphabetically first file was kept, so `photo-copy.jpg` could stay while `photo.jpg` was
+  preselected.
+- Firefox profiles in the newer `~/.config/mozilla/firefox` folder are found and cleaned.
+- The command line `all-safe` set no longer includes Docker/Podman prune and orphaned Flatpak
+  data. Both are marked dangerous in the app and were never selected by default there.
+- The command line no longer exits with code 2 when an item is only missing, unsupported or
+  needs a manual step.
+- The "Disk" label under the scan button is translated.
+- Installer and uninstaller error prefix is in English.
+
+### Tested
+
+- Install, start and uninstall on Ubuntu 22.04 and 24.04, Debian 12, Fedora 41, Arch Linux,
+  openSUSE Tumbleweed and Linux Mint 22.
+- Cleaning in throwaway containers with browser profiles: protected files stay byte-identical.
+- Every screen in all 44 languages through WebDriver.
+
 ## [1.1.0] - 2026-12-10
 
 ### Added
@@ -97,5 +121,6 @@ First public release.
   a right-to-left layout.
 - Sound effects.
 
+[1.1.1]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.1
 [1.1.0]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.0
 [1.0.3]: https://www.sheolware.com
