@@ -168,6 +168,20 @@ Start Hans normally and unlock instead.
 
 ## Install
 
+### Ready-made installer
+
+Download `hans-cleaner-linux-x86_64-installer.sh` (or `-aarch64-` for ARM64) from the
+[Releases](https://github.com/sheolware-art/hans-cleaner/releases/latest) page and run it:
+
+```sh
+bash hans-cleaner-linux-x86_64-installer.sh          # all users, asks for your password
+bash hans-cleaner-linux-x86_64-installer.sh --user   # only this user, no password
+```
+
+No compiler is needed. The checksums are in `SHA256SUMS.txt`.
+
+### From the source code
+
 1. Install the build requirements listed under [Build from source](#build-from-source).
 2. Double-click `install.sh` in the source folder (or run `./install.sh` in a terminal) and enter
    your administrator password. The script builds the app, then installs it. It opens a terminal
