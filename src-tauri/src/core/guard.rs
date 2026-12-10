@@ -23,6 +23,7 @@ const CACHE_DIRS: &[&str] = &[
 
 const BROWSER_ROOTS: &[&str] = &[
     ".mozilla",
+    ".config/mozilla",
     ".librewolf",
     ".waterfox",
     ".floorp",

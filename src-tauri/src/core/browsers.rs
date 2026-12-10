@@ -40,6 +40,10 @@ const GECKO_ROOTS: &[(&str, &[&str])] = &[
         &["firefox", "firefox-bin", "firefox-esr"],
     ),
     (
+        ".config/mozilla/firefox",
+        &["firefox", "firefox-bin", "firefox-esr"],
+    ),
+    (
         "snap/firefox/common/.mozilla/firefox",
         &["firefox", "firefox-bin"],
     ),

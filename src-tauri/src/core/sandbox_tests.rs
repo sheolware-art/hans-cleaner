@@ -1083,9 +1083,15 @@ fn repositories_are_toggled_with_a_backup() {
 fn processes_of_the_user_can_be_ended() {
     let mut child = std::process::Command::new("sleep").arg("30").spawn().unwrap();
     let pid = child.id();
-    let _ = super::sysinfo::processes();
-    let list = super::sysinfo::processes();
-    assert!(list.iter().any(|p| p.pid == pid && p.own));
+    let mut found = false;
+    for _ in 0..40 {
+        if super::sysinfo::processes().iter().any(|p| p.pid == pid && p.own && p.name == "sleep") {
+            found = true;
+            break;
+        }
+        std::thread::sleep(std::time::Duration::from_millis(50));
+    }
+    assert!(found);
     super::sysinfo::end_process(pid, false).unwrap();
     let status = child.wait().unwrap();
     assert!(!status.success());
@@ -1203,4 +1209,63 @@ fn cookies_of_kept_sites_survive_cleaning() {
     clean1("browser-cookies", &opts(false));
     assert!(!ff.join("cookies.sqlite").exists(), "with an empty list every cookie goes");
     assert!(!ch.join("Network/Cookies").exists());
+}
+
+#[test]
+#[ignore]
+fn firefox_profile_in_the_xdg_config_folder_is_found() {
+    let h = fresh();
+    let ff = h.join(".config/mozilla/firefox/xyz.default-release");
+    put(&ff.join("prefs.js"), 10);
+    put(&ff.join("places.sqlite"), 10);
+    put(&ff.join("logins.json"), 10);
+    put(&ff.join("storage/default/https+++example.com/ls/data.sqlite"), 500);
+    put(&ff.join("storage/default/moz-extension+++1234/idb/x.sqlite"), 50);
+    let s = scan1("browser-sitedata");
+    assert_eq!(s.error, None, "{:?}", s.failure);
+    assert!(s.bytes >= 500, "{}", s.bytes);
+    clean1("browser-sitedata", &opts(false));
+    assert!(!ff.join("storage/default/https+++example.com").exists());
+    assert!(ff.join("storage/default/moz-extension+++1234/idb/x.sqlite").exists());
+    assert!(ff.join("places.sqlite").exists());
+    assert!(ff.join("logins.json").exists());
+    assert!(ff.join("prefs.js").exists());
+}
+
+#[test]
+#[ignore]
+fn duplicates_keep_the_original_and_offer_the_copies() {
+    let h = fresh();
+    let data: Vec<u8> = (0..1_500_000u32).map(|i| (i * 7 % 251) as u8).collect();
+    for p in ["Documents/big.bin", "Documents/big-copy.bin", "Downloads/big (1).bin"] {
+        fs::create_dir_all(h.join(p).parent().unwrap()).unwrap();
+        fs::write(h.join(p), &data).unwrap();
+    }
+    let mut other = data.clone();
+    other[1_000_000] ^= 1;
+    fs::write(h.join("Documents/almost.bin"), &other).unwrap();
+    let r = super::tools::duplicates(&|_| {}).unwrap();
+    let group: Vec<&str> = r.items.iter().filter(|f| f.group == Some(0)).map(|f| f.path.as_str()).collect();
+    assert_eq!(group.len(), 3, "{:?}", r.items.iter().map(|f| &f.path).collect::<Vec<_>>());
+    assert!(group[0].ends_with("Documents/big.bin"), "{:?}", group);
+    assert!(!r.items.iter().any(|f| f.path.ends_with("almost.bin")));
+}
+
+#[test]
+#[ignore]
+fn cleaning_twice_is_harmless() {
+    let h = fresh();
+    put(&h.join(".cache/app/a.bin"), 4096);
+    put(&h.join(".local/share/Trash/files/x.txt"), 100);
+    put(&h.join(".local/share/Trash/info/x.txt.trashinfo"), 10);
+    let list = ids(&["user-cache", "trash"]);
+    let first = cleaner::clean(&list, Scope::Home, &opts(false)).unwrap();
+    assert!(first.iter().flatten().all(|r| r.error.is_none() && r.failure.is_none()));
+    let second = cleaner::clean(&list, Scope::Home, &opts(false)).unwrap();
+    for r in second.iter().flatten() {
+        assert!(r.failure.is_none(), "{:?}", r.failure);
+        assert_eq!(r.bytes, 0, "{}", r.id);
+    }
+    let again = scanner::scan(&list, Scope::Home, Vec::new(), &[]).unwrap();
+    assert!(again.iter().flatten().all(|r| r.bytes == 0));
 }

@@ -89,5 +89,19 @@ mod tests {
         assert_eq!(j.url, "https://sheolware.com");
         assert!(parse("<html>", "1.0.3").is_err());
         assert!(parse(r#"{"version":"abc"}"#, "1.0.3").is_err());
+        assert!(parse("", "1.0.3").is_err());
+        assert!(parse("<!DOCTYPE html><title>Soon</title>", "1.1.0").is_err());
+        assert!(parse(r#"{"url":"https://sheolware.com"}"#, "1.1.0").is_err());
+        assert!(parse(r#"[1,2,3]"#, "1.1.0").is_err());
+        assert!(parse(&format!(r#"{{"version":"{}"}}"#, "9".repeat(200)), "1.1.0").is_err());
+        let long = format!(r#"{{"version":"1.2.0{}","notes":"{}"}}"#, "-rc".repeat(50), "x".repeat(5000));
+        let k = parse(&long, "1.1.0").unwrap();
+        assert!(k.latest.chars().count() <= 40 && k.notes.chars().count() <= 600 && k.url == "https://sheolware.com");
+        let same = parse(r#"{"version":"v1.1.0","url":"https://sheolware.com/hans"}"#, "1.1.0").unwrap();
+        assert!(!same.newer);
+        let old = parse(r#"{"version":"1.0.9"}"#, "1.1.0").unwrap();
+        assert!(!old.newer);
+        let spaced = parse(r#"{"version":"1.2.0","url":"https://x.com/a b"}"#, "1.1.0").unwrap();
+        assert_eq!(spaced.url, "https://sheolware.com");
     }
 }

@@ -198,6 +198,28 @@ fn same_content(a: &Path, b: &Path) -> bool {
     }
 }
 
+pub fn looks_like_copy(path: &Path) -> bool {
+    let stem = path.file_stem().map(|s| s.to_string_lossy().to_lowercase()).unwrap_or_default();
+    let stem = stem.trim();
+    let words = ["copy", "kopya", "kopie", "copie", "copia", "kopia", "копия", "副本", "コピー"];
+    if words.iter().any(|w| stem.contains(w)) {
+        return true;
+    }
+    fn short(t: &str) -> Option<&str> {
+        let rest = t.trim_end_matches(|c: char| c.is_ascii_digit());
+        (1..=2).contains(&(t.len() - rest.len())).then_some(rest)
+    }
+    if let Some(rest) = stem.strip_suffix(')').and_then(short) {
+        return rest.ends_with('(');
+    }
+    short(stem).is_some_and(|rest| rest.len() > 1 && (rest.ends_with('_') || rest.ends_with(" -") || rest.ends_with('-') || rest.ends_with(' ')))
+}
+
+fn keep_rank(path: &Path) -> (bool, i64, usize, usize, PathBuf) {
+    let modified = std::fs::symlink_metadata(path).map(|m| m.mtime()).unwrap_or(i64::MAX);
+    (looks_like_copy(path), modified, path.components().count(), path.as_os_str().len(), path.to_path_buf())
+}
+
 pub fn duplicates(progress: &dyn Fn(u32)) -> Result<ToolResult, String> {
     let start = Instant::now();
     let (files, mut stopped) = home_files(1024 * 1024, true)?;
@@ -237,7 +259,7 @@ pub fn duplicates(progress: &dyn Fn(u32)) -> Result<ToolResult, String> {
                 let first = same[0].clone();
                 same.retain(|p| *p == first || same_content(&first, p));
                 if same.len() > 1 {
-                    same.sort();
+                    same.sort_by_cached_key(|p| keep_rank(p));
                     groups.push((size, same));
                 }
             }
@@ -898,4 +920,20 @@ pub fn wipe_free_space(target: Option<String>, progress: &dyn Fn(u32)) -> Result
         output,
         [human_size(written), if stopped { "stopped".to_string() } else { "✓".to_string() }, elapsed(start)],
     ))
+}
+
+#[cfg(test)]
+mod keep_tests {
+    use super::looks_like_copy;
+    use std::path::Path;
+
+    #[test]
+    fn copies_are_recognised_by_name() {
+        for p in ["a/big-copy.bin", "a/photo (1).jpg", "a/photo(2).jpg", "a/report - Copy.pdf", "a/rapor kopyası.pdf", "a/x_2.iso", "a/Copy of notes.txt"] {
+            assert!(looks_like_copy(Path::new(p)), "{}", p);
+        }
+        for p in ["a/big.bin", "a/photo.jpg", "a/IMG_2041.jpg", "a/ubuntu-24.04.iso", "a/report.pdf", "a/track01.flac"] {
+            assert!(!looks_like_copy(Path::new(p)), "{}", p);
+        }
+    }
 }

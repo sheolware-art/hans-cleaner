@@ -243,9 +243,18 @@ fn sysinfo(args: &Args) -> i32 {
     0
 }
 
+fn informational(code: &str) -> bool {
+    matches!(code, "missing" | "unsupported" | "stopped" | "notimpl" | "protected" | "nobackup" | "busy")
+}
+
 fn status(r: &ItemResult) -> String {
     match (&r.error, &r.failure) {
-        (Some(e), _) => e.clone(),
+        (Some(e), _) => match e.as_str() {
+            "notimpl" => "manual".to_string(),
+            "unsupported" => "n/a".to_string(),
+            "stopped" => "off".to_string(),
+            _ => e.clone(),
+        },
         (None, Some(f)) => format!("partly: {}", f),
         _ => "ok".to_string(),
     }
@@ -329,7 +338,7 @@ fn report(results: Vec<Option<ItemResult>>, args: &Args, with_paths: bool) -> i3
     } else {
         print_table(&results, with_paths);
     }
-    if results.iter().any(|r| r.failure.is_some() || (r.error.is_some() && r.error.as_deref() != Some("missing"))) {
+    if results.iter().any(|r| r.failure.is_some() || r.error.as_deref().is_some_and(|e| !informational(e))) {
         2
     } else {
         0

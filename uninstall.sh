@@ -15,7 +15,7 @@ gui=0
 
 message() {
     if [ "$gui" = 0 ]; then
-        if [ "$1" = error ]; then echo "Hata: $2" >&2; else echo "$2"; fi
+        if [ "$1" = error ]; then echo "Error: $2" >&2; else echo "$2"; fi
     elif command -v kdialog >/dev/null 2>&1; then
         if [ "$1" = error ]; then kdialog --title "$TITLE" --error "$2"; else kdialog --title "$TITLE" --msgbox "$2"; fi
     elif command -v zenity >/dev/null 2>&1; then
