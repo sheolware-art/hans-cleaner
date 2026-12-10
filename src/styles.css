@@ -2822,3 +2822,8 @@ html.paused *, html.paused *::before, html.paused *::after { animation-play-stat
 
 .cookie-list { height: 240px; }
 html:lang(th) *, html:lang(bn) *, html:lang(hi) *, html:lang(ar) *, html:lang(fa) *, html:lang(ur) * { letter-spacing: 0 !important; }
+[dir="rtl"] .settings-panel, [dir="rtl"] .tools-panel, [dir="rtl"] .notif-panel,
+[dir="rtl"] .theme-panel, [dir="rtl"] .sys-panel {
+    left: 0; right: var(--side-w);
+    border-radius: var(--r-window) 0 0 var(--r-window);
+}
