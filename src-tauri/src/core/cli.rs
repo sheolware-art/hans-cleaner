@@ -51,6 +51,8 @@ const NOT_BY_DEFAULT: &[&str] = &[
     "kdump",
     "kdump-config",
     "external-trash",
+    "docker",
+    "flatpak-orphans",
 ];
 
 struct Args {
@@ -446,5 +448,19 @@ pub fn main(args: &[String]) -> i32 {
             eprintln!("{}\n\n{}", e, USAGE);
             1
         }
+    }
+}
+
+#[cfg(test)]
+mod default_tests {
+    use super::safe_ids;
+
+    #[test]
+    fn all_safe_leaves_out_risky_items() {
+        let ids = safe_ids();
+        for risky in ["docker", "flatpak-orphans", "browser-passwords", "browser-cookies", "old-kernels", "snapshots"] {
+            assert!(!ids.iter().any(|i| i == risky), "{}", risky);
+        }
+        assert!(ids.iter().any(|i| i == "thumbnails"));
     }
 }
