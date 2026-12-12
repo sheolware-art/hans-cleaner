@@ -421,7 +421,7 @@ pub fn call_with_progress(req: &Request, on_progress: &dyn Fn(u64, Option<PathBu
     match (resp.ok, resp.err) {
         (_, Some(e)) => Err(e),
         (Some(v), None) => Ok(v),
-        (None, None) => Err("empty helper reply".to_string()),
+        (None, None) => Ok(Value::Null),
     }
 }
 
@@ -451,5 +451,12 @@ mod tests {
         );
         assert_eq!(super::progress_of("{\"ok\":[],\"err\":null}\n"), None);
         assert_eq!(super::progress_of("{\"progress\":x}"), None);
+    }
+
+    #[test]
+    fn a_unit_reply_counts_as_success() {
+        let reply = serde_json::to_string(&super::to_value(Ok::<(), String>(()))).unwrap();
+        let resp: super::Response = serde_json::from_str(&reply).unwrap();
+        assert!(resp.ok.is_none() && resp.err.is_none());
     }
 }

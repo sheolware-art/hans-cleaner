@@ -4442,7 +4442,7 @@ sysBody.addEventListener('click', async function(e) {
         pkg.disabled = true;
         pkg.textContent = t('Removing...');
         const ok = await sysAction(key, function() { return sysInvoke('package_remove', { kind: kind, name: name, user: user }); }, t('{name} removed', { name: p ? p.title : name }));
-        if (ok) loadSys(false); else renderPackages();
+        loadSys(false);
     }
 });
 sysBody.addEventListener('change', async function(e) {

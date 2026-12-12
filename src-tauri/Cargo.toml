@@ -1,6 +1,6 @@
 [package]
 name = "hans-cleaner"
-version = "1.1.1"
+version = "1.1.2"
 description = "Hans Cleaner - Linux System Cleaner"
 authors = ["Sheolware"]
 homepage = "https://www.sheolware.com"

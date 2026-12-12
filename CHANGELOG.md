@@ -5,6 +5,14 @@ All notable changes to Hans Cleaner are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.2] - 2026-12-13
+
+### Fixed
+
+- Removing a package, starting or stopping a service, turning a repository on or off and
+  restoring a backup no longer show a red "empty helper reply" error after they succeed. The
+  package list now refreshes right after a removal.
+
 ## [1.1.1] - 2026-12-10
 
 ### Added
@@ -126,6 +134,7 @@ First public release.
   a right-to-left layout.
 - Sound effects.
 
+[1.1.2]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.2
 [1.1.1]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.1
 [1.1.0]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.0
 [1.0.3]: https://www.sheolware.com
