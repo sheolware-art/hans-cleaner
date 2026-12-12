@@ -282,6 +282,35 @@ function escapeHtml(value) {
 function errorMessage(e) {
     return (e && e.message) ? e.message : String(e);
 }
+const ERROR_TEXT = {
+    'invalid': 'That request is not valid',
+    'protected': 'This is protected so the system keeps working',
+    'missing': 'It is no longer there',
+    'not-elevated': 'Root access is needed for this',
+    'unsupported': 'Not supported on this system',
+    'changed': 'It changed in the meantime. Refresh and try again',
+    'exists': 'It already exists',
+    'denied': 'Permission denied',
+    'appopen': 'Close the app first, then try again',
+    'helper-lost': 'Root access ended. Unlock again to continue',
+    'offline': 'No internet connection',
+    'bad-reply': 'The root helper did not answer. Try again',
+    'empty': 'The root helper did not answer. Try again',
+    'failed': 'It did not work',
+    'stopped': 'Stopped',
+    'cancelled': 'Stopped',
+    'unsafe-location': 'That location is not safe to use',
+    'bad-name': 'That name is not valid',
+    'system': 'System entries can only be switched off'
+};
+function friendlyError(msg) {
+    msg = String(msg || '');
+    if (Object.prototype.hasOwnProperty.call(ERROR_TEXT, msg)) return t(ERROR_TEXT[msg]);
+    if (msg.indexOf('protected:') === 0) return t('{name} is protected so the system keeps working', { name: msg.slice(10) });
+    const tool = /^(\S+) not found$/.exec(msg);
+    if (tool) return t('{name} is not installed', { name: tool[1] });
+    return msg;
+}
 const NUMBER_FORMATS = new Map();
 function numberFormat(digits) {
     const key = localeTag() + '|' + (digits === undefined ? '' : digits);
@@ -2894,8 +2923,8 @@ async function scanCategoryNow(cat) {
         cat.scanned = true;
         cat.error = 'unsupported';
         const msg = errorMessage(e);
-        showToast('scan_items: ' + msg, true);
-        pushNotification('error', 'Scan Failed', t(cat.shortTitle) + ' -> ' + t(msg));
+        showToast(t('{name} could not be scanned', { name: t(cat.shortTitle) }), true, friendlyError(msg));
+        pushNotification('error', 'Scan Failed', t(cat.shortTitle) + ' -> ' + friendlyError(msg));
     }
     detailScanning = false;
     updateCategoryButton(cat);
@@ -3126,8 +3155,8 @@ async function startScan() {
                 cat.scanned = true;
                 cat.error = 'unsupported';
                 const msg = errorMessage(e);
-                showToast('scan_items: ' + msg, true);
-                pushNotification('error', 'Scan Failed', t(cat.shortTitle) + ' -> ' + t(msg));
+                showToast(t('{name} could not be scanned', { name: t(cat.shortTitle) }), true, friendlyError(msg));
+                pushNotification('error', 'Scan Failed', t(cat.shortTitle) + ' -> ' + friendlyError(msg));
             }
         } else {
             await sleep(260);
@@ -3379,8 +3408,8 @@ async function doActualClean(items) {
                 });
             } catch (e) {
                 const msg = errorMessage(e);
-                showToast('clean_items: ' + msg, true);
-                pushNotification('error', 'Clean Failed', t(cat.shortTitle) + ' -> ' + t(msg));
+                showToast(t('{name} could not be cleaned', { name: t(cat.shortTitle) }), true, friendlyError(msg));
+                pushNotification('error', 'Clean Failed', t(cat.shortTitle) + ' -> ' + friendlyError(msg));
                 results = ids.map(function(id) {
                     return { id: id, bytes: 0, files: 0, error: 'unsupported', paths: [] };
                 });
@@ -3516,13 +3545,13 @@ document.addEventListener('keydown', function(e) {
 });
 
 window.addEventListener('error', function(e) {
-    showToast('JS: ' + (e.message || 'error'), true);
+    showToast('Something went wrong in Hans', true, e.message || '');
     pushNotification('error', 'Script Error', (e.message || '') + ' @ ' + (e.lineno || '?'));
 });
 window.addEventListener('unhandledrejection', function(e) {
     const msg = errorMessage(e.reason);
-    showToast('Rust: ' + msg, true);
-    pushNotification('error', 'Command Failed', msg);
+    showToast('A command did not finish', true, friendlyError(msg));
+    pushNotification('error', 'Command Failed', friendlyError(msg));
 });
 [toolConfirmModal, confirmModal, detailModal, resultModal].forEach(function(el) {
     el.addEventListener('mousedown', function(e) {
@@ -3695,7 +3724,7 @@ function armToast(wrap, ms) {
 }
 function showToast(msg, kind, sub) {
     if (kind === true) SFX.error();
-    msg = t(msg);
+    msg = kind === true ? friendlyError(t(msg)) : t(msg);
     sub = sub ? t(sub) : sub;
     const type = kind === true ? 'err' : (typeof kind === 'string' && TOAST_STYLES[kind] ? kind : 'ok');
     const live = Array.prototype.filter.call(toastStack.children, function(w) { return !w.classList.contains('out'); });
@@ -4268,7 +4297,7 @@ sysBody.addEventListener('click', function(e) {
     const rate = e.target.closest('[data-prate]');
     if (rate) { pr.rate = Number(rate.dataset.prate); startProcTimer(); renderProcesses(); }
 });
-async function sysAction(key, run, okMsg) {
+async function sysAction(key, run, okMsg, failMsg) {
     if (sysState.busy[key]) return;
     sysState.busy[key] = true;
     try {
@@ -4279,6 +4308,7 @@ async function sysAction(key, run, okMsg) {
         const msg = errorMessage(e);
         if (msg === 'not-elevated') showToast('Root access is needed for this', 'warn');
         else if (msg === 'protected' || msg.indexOf('protected:') === 0) showToast('This is protected so the system keeps working', 'warn');
+        else if (failMsg) showToast(failMsg, true, friendlyError(msg));
         else showToast(msg, true);
         return false;
     } finally {
@@ -4441,7 +4471,7 @@ sysBody.addEventListener('click', async function(e) {
         if (!(kind === 'flatpak' && user) && !(await ensureRootFor())) { renderPackages(); return; }
         pkg.disabled = true;
         pkg.textContent = t('Removing...');
-        const ok = await sysAction(key, function() { return sysInvoke('package_remove', { kind: kind, name: name, user: user }); }, t('{name} removed', { name: p ? p.title : name }));
+        const ok = await sysAction(key, function() { return sysInvoke('package_remove', { kind: kind, name: name, user: user }); }, t('{name} removed', { name: p ? p.title : name }), t('{name} could not be removed', { name: p ? p.title : name }));
         loadSys(false);
     }
 });

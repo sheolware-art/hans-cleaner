@@ -5,6 +5,14 @@ All notable changes to Hans Cleaner are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.3] - 2026-12-13
+
+### Fixed
+
+- Error messages are written in plain words in every language instead of internal codes such as
+  `not-elevated`, `helper-lost` or `scan_items: unsupported`. A failed package removal says which
+  package could not be removed, with the details on a second line.
+
 ## [1.1.2] - 2026-12-13
 
 ### Fixed
@@ -134,6 +142,7 @@ First public release.
   a right-to-left layout.
 - Sound effects.
 
+[1.1.3]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.3
 [1.1.2]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.2
 [1.1.1]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.1
 [1.1.0]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.0
