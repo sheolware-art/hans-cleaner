@@ -18,6 +18,21 @@ Hans Cleaner is free and open source software, developed by **Sheolware** and re
 - Contributing: [CONTRIBUTING.md](CONTRIBUTING.md)
 - Security reports: [SECURITY.md](SECURITY.md)
 
+<p align="center">
+  <img src="docs/screenshots/hans-temizlik.webp" alt="Hans Cleaner: choose what to clean, with the size found in each area">
+</p>
+
+## Screenshots
+
+| | |
+|---|---|
+| ![System overview](docs/screenshots/hans-sistem.webp) | ![Installed packages](docs/screenshots/hans-paketler.webp) |
+| System overview: processor, memory, drives and network | Installed packages, with size and source |
+| ![Tools](docs/screenshots/hans-araclar.webp) | ![Processes](docs/screenshots/hans-surecler.webp) |
+| Tools: TRIM, duplicates, large files, secure delete and more | Running processes |
+| ![Startup apps](docs/screenshots/hans-baslangic.webp) | ![Settings](docs/screenshots/hans-ayarlar.webp) |
+| Startup apps and services | Settings |
+
 ---
 
 ## Features
