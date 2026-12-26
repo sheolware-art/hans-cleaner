@@ -2029,6 +2029,9 @@ button.root-status-item:disabled { cursor: default; transform: none; opacity: .7
     margin-bottom: 6px;
 }
 .tools-panel #toolsList > .btn-stack, .tools-panel #toolsList > .info-box { margin-bottom: 14px !important; }
+.settings-page.active[data-page="security"] { display: grid; columns: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: auto auto auto auto 1fr; row-gap: 0; column-gap: 16px; align-content: start; }
+.settings-page.active[data-page="security"] > * { grid-column: 1; }
+.settings-page.active[data-page="security"] > .cookie-block { grid-column: 2; grid-row: 1 / 6; align-self: start; gap: 6px; }
 .tool-hint { margin-bottom: 4px; }
 
 .toast-stack { left: auto; right: 18px; width: 320px; bottom: 18px; }
@@ -2739,6 +2742,7 @@ button.root-status-item:disabled { cursor: default; transform: none; opacity: .7
 .sys-switch:active i::before { transform: scale(1.08); }
 .sys-switch input:checked:active + i::before { transform: translateX(19px) scale(1.08); }
 .sys-switch input:focus-visible + i { outline: 2px solid var(--accent); outline-offset: 3px; }
+.cookie-block { display: flex; flex-direction: column; gap: 6px; }
 .cookie-keep { display: flex; flex-direction: column; gap: 8px; }
 .cookie-tools { display: flex; align-items: center; gap: 6px; }
 .cookie-tools input { flex: 1; min-width: 0; height: 26px; padding: 0 10px; border: none; border-radius: var(--radius-xs); background: var(--bg-1); box-shadow: var(--well); color: var(--ink-hi); font: inherit; font-size: 11px; outline: none; }

@@ -5,6 +5,13 @@ All notable changes to Hans Cleaner are documented in this file.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project
 uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.4] - 2026-12-26
+
+### Fixed
+
+- On the security page, **Cookies to keep** always stays together in its own column, and its heading
+  lines up with the one next to it.
+
 ## [1.1.3] - 2026-12-13
 
 ### Fixed
@@ -142,6 +149,7 @@ First public release.
   a right-to-left layout.
 - Sound effects.
 
+[1.1.4]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.4
 [1.1.3]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.3
 [1.1.2]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.2
 [1.1.1]: https://github.com/sheolware-art/hans-cleaner/releases/tag/v1.1.1

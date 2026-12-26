@@ -5074,7 +5074,7 @@ document.addEventListener('scroll', function(e) { if (openTsel && !(e.target.clo
 window.addEventListener('resize', closeTsel);
 
 function cookieKeepHtml() {
-    return '<div class="section-header"><h2>' + t('Cookies to keep') + '</h2></div>' +
+    return '<div class="cookie-block"><div class="section-header"><h2>' + t('Cookies to keep') + '</h2></div>' +
         '<section class="setting-group" data-cat="cookies">' +
         '<div class="cookie-keep">' +
         '<small class="exclude-note">' + escapeHtml(t('Cookies of the sites you tick here are kept when browser cookies are cleaned, so you stay signed in. Their other site data is still cleaned.')) + '</small>' +
@@ -5082,7 +5082,7 @@ function cookieKeepHtml() {
         '<button type="button" class="mini-btn" id="cookieOnlyKept">' + escapeHtml(t('Only kept')) + '</button>' +
         '<span class="cookie-count" id="cookieCount"></span></div>' +
         '<div class="cookie-list" id="cookieList"></div>' +
-        '</div></section>';
+        '</div></section></div>';
 }
 function fitCookieList() {
     const box = settingsBody.querySelector('#cookieList');
